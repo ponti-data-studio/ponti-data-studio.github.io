@@ -206,7 +206,7 @@
     id="app"
     src=""
     title="ERP Perhiasan — Produksi &amp; Material"
-    allow="camera; serial; clipboard-write; fullscreen"
+    allow="camera; geolocation; serial; clipboard-write; fullscreen"
     referrerpolicy="no-referrer-when-downgrade">
   </iframe>
 
@@ -389,7 +389,7 @@
       msg.erpHost = 2; msg.id = req.id;
       try { req.source.postMessage(msg, req.origin); } catch (e) { console.warn('ERP host reply', e); }
     }
-    var caps = { print: true, camera: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), version: 1 };
+    var caps = { print: true, camera: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), geo: !!navigator.geolocation, version: 2 };
 
     window.addEventListener('message', function (ev) {
       var d = ev.data;
@@ -399,8 +399,20 @@
       if (d.type === 'PRINT') return openPrint(req, d.data || {});
       if (d.type === 'PHOTO') return openCam(req, 'photo');
       if (d.type === 'SCAN') return openCam(req, 'scan', d.data || {});
+      if (d.type === 'GEO') return getGeo(req);
       if (d.type === 'SCAN_RESULT' && hc.req && hc.req.id === d.id) return finishCam({ text: String(d.text || '') });
     });
+    /* ---- Lokasi (v1.9): dipakai bila izin lokasi di dalam iframe diblokir ---- */
+    function getGeo(req) {
+      if (!navigator.geolocation) return reply(req, { type: 'GEO', error: 'Perangkat ini tidak mendukung lokasi.' });
+      navigator.geolocation.getCurrentPosition(function (p) {
+        reply(req, { type: 'GEO', lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy || 0 });
+      }, function (e) {
+        var m = e && e.code === 1 ? 'Izin lokasi ditolak. Izinkan akses lokasi untuk aplikasi ini di pengaturan browser.'
+          : 'Lokasi tidak tersedia. Nyalakan GPS / Lokasi di HP, lalu coba lagi.';
+        reply(req, { type: 'GEO', error: m });
+      }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+    }
     /* ---- Cetak ---- */
     function openPrint(req, data) {
       hp.css.textContent = String(data.css || '').replace(/@import[^;]*;?/gi, '').replace(/<\/?style/gi, '');
