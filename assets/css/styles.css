@@ -229,7 +229,8 @@ section[id], [id="footer-contact"] { scroll-margin-top: var(--header-h); }
 @media (min-width: 1024px) { .section-lead { font-size: 18px; } }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; padding: calc(var(--header-h) + 40px) 0 64px; overflow: hidden; }
+.hero { position: relative; padding: calc(var(--header-h) + 8px) 0 64px; overflow: hidden; }
+@media (min-width: 768px) { .hero { padding-top: calc(var(--header-h) + 32px); } }
 @media (min-width: 1024px) { .hero { padding: calc(var(--header-h) + 64px) 0 104px; } }
 .hero-bg {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
@@ -240,8 +241,8 @@ section[id], [id="footer-contact"] { scroll-margin-top: var(--header-h); }
   -webkit-mask-image: radial-gradient(90% 70% at 70% 30%, #000 20%, transparent 75%);
           mask-image: radial-gradient(90% 70% at 70% 30%, #000 20%, transparent 75%);
 }
-.hero-grid { display: grid; gap: 48px; align-items: center; }
-@media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.02fr .98fr; gap: 56px; } }
+.hero-grid { display: grid; gap: 20px; align-items: center; }
+@media (min-width: 1024px) { .hero-grid { grid-template-columns: .9fr 1.1fr; gap: 40px; } }
 
 .eyebrow-pill {
   display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 7px 14px 7px 10px;
@@ -261,8 +262,10 @@ section[id], [id="footer-contact"] { scroll-margin-top: var(--header-h); }
   font-size: 13px; font-weight: 500; color: var(--muted);
 }
 
-.hero-visual { display: flex; flex-direction: column; width: 100%; max-width: 640px; margin-inline: auto; }
-@media (min-width: 1024px) { .hero-visual { margin-inline: 0; } }
+.hero-visual { order: -1; display: flex; flex-direction: column; width: auto; margin-inline: calc(var(--pad) * -1); }
+@media (min-width: 768px) { .hero-visual { margin-inline: auto; width: 100%; max-width: 720px; } }
+@media (min-width: 1024px) { .hero-visual { order: 0; max-width: none; margin-inline: 0; } }
+@media (min-width: 1440px) { .hero-visual { margin-right: -48px; } }
 .hero-visual .video-frame { max-width: none; margin: 0; }
 
 /* ---------- Video ---------- */
