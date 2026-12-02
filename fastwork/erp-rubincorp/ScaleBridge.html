@@ -14,10 +14,12 @@
    1. Simpan file ini di folder, mis. C:\erp-bridge\ScaleBridge.html
    2. Jalankan server lokal di folder tsb:  python -m http.server 8080
       (localhost dianggap secure context oleh Chrome)
-   3. Di ERP: menu Perangkat → isi URL Scale Bridge:
-      http://localhost:8080/ScaleBridge.html → Simpan → "Buka Scale Bridge"
-   4. Di jendela bridge: atur baud rate/format → Hubungkan → pilih port.
-   5. Kembali ke form ERP, tekan "Tarik" pada kolom berat.
+   3. Alamat ini (mis. http://localhost:8080/ScaleBridge.html, atau alamat
+      IP PC di jaringan kantor) diatur SEKALI oleh Owner di menu Perangkat
+      ERP, lalu otomatis berlaku untuk semua perangkat lain — tidak perlu
+      diisi ulang di tiap perangkat.
+   4. Di jendela bridge ini: atur baud rate/format → Hubungkan → pilih port.
+   5. Kembali ke form ERP, tekan "Tarik Berat".
 
   Tidak memerlukan library eksternal. Tidak menyimpan data apa pun selain
   pengaturan timbangan di localStorage halaman ini.
@@ -26,41 +28,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ERP Scale Bridge</title>
+<title>Scale Bridge · ERP Perhiasan</title>
 <style>
-  body { font-family: system-ui, Segoe UI, Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
-  header { background: #1e3a8a; color: #fff; padding: 12px 16px; font-weight: 600; }
-  main { padding: 16px; max-width: 420px; margin: 0 auto; }
-  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .w { font-size: 40px; font-weight: 700; text-align: center; }
-  .s { text-align: center; font-size: 13px; color: #475569; }
-  label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 3px; }
-  input, select { width: 100%; box-sizing: border-box; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 10px; font-size: 15px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; font-weight: 600; cursor: pointer; }
-  .p { background: #1e3a8a; color: #fff; } .g { background: #e2e8f0; }
-  #log { font-family: monospace; font-size: 12px; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 8px; height: 120px; overflow-y: auto; }
-  .ok { color: #047857; } .bad { color: #be123c; }
+  :root {
+    --navy-900: #172554; --navy-800: #1e3a8a; --navy-600: #2b4bd5;
+    --ink: #0f172a; --sub: #64748b; --line: #e2e8f0; --bg: #f4f6f9;
+    --ok: #059669; --ok-bg: #ecfdf5; --warn: #b45309; --warn-bg: #fffbeb; --bad: #be123c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--navy-900); color: #fff; padding: 14px 20px;
+  }
+  header .logo {
+    width: 30px; height: 30px; border-radius: 9px; background: var(--navy-600);
+    display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none;
+  }
+  header .ttl { font-size: 14.5px; font-weight: 600; letter-spacing: .1px; }
+  header .sub { font-size: 11.5px; color: #c7d2fe; margin-top: 1px; }
+
+  main { max-width: 440px; margin: 0 auto; padding: 18px 16px 28px; }
+
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+  }
+  .card + .card { margin-top: 0; }
+
+  .reading { text-align: center; padding: 6px 0 2px; }
+  .reading .w { font-size: 42px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+  .reading .w .unit { font-size: 18px; font-weight: 500; color: var(--sub); margin-left: 3px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+    font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+    background: #f1f5f9; color: var(--sub);
+  }
+  .pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .peer { margin-top: 8px; font-size: 11.5px; color: var(--sub); }
+
+  .sect-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px;
+    color: var(--sub); margin: 0 0 11px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 10px; }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  label.lbl { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+  input[type=text], input:not([type]), select {
+    width: 100%; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 10px;
+    padding: 0 11px; font-size: 14px; background: #fff; color: var(--ink);
+    font-family: inherit; transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus {
+    outline: none; border-color: var(--navy-600); box-shadow: 0 0 0 3px rgba(43, 75, 213, .12);
+  }
+  .check { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #334155; font-weight: 500; margin-top: 2px; }
+  .check input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--navy-800); }
+
+  .btnrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  button {
+    min-height: 42px; border: 0; border-radius: 11px; padding: 0 14px;
+    font-size: 13.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: filter .15s, background .15s;
+  }
+  button:active { filter: brightness(.95); }
+  .btn-primary { background: var(--navy-800); color: #fff; }
+  .btn-primary:hover { background: var(--navy-900); }
+  .btn-ghost { background: #eef1f6; color: #334155; }
+  .btn-ghost:hover { background: #e4e8ef; }
+
+  .log {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 11.5px;
+    background: var(--navy-900); color: #cbd5e1; border-radius: 11px; padding: 10px 12px;
+    height: 128px; overflow-y: auto;
+  }
+  .log div { padding: 1px 0; white-space: pre-wrap; word-break: break-all; opacity: .9; }
+  .log .ok { color: #6ee7b7; } .log .bad { color: #fda4af; }
+  .log:empty::before { content: 'Menunggu data dari timbangan…'; color: #64748b; font-style: italic; }
+
+  footer { text-align: center; font-size: 11px; color: #94a3b8; padding: 2px 4px 0; }
 </style>
 </head>
 <body>
-<header>⚖️ ERP Scale Bridge</header>
+<header>
+  <div class="logo">⚖</div>
+  <div><div class="ttl">Scale Bridge</div><div class="sub">ERP Perhiasan · jembatan timbangan lokal</div></div>
+</header>
 <main>
-  <div class="card"><div class="w" id="w">— g</div><div class="s" id="st">Belum terhubung</div><div class="s" id="peer"></div></div>
   <div class="card">
-    <div class="row"><button class="p" id="btn-connect">Hubungkan</button><button class="g" id="btn-disc">Putuskan</button></div>
-    <div class="row">
-      <div><label>Baud rate</label><select id="baudRate"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
-      <div><label>Data bits</label><select id="dataBits"><option>7</option><option selected>8</option></select></div>
-      <div><label>Stop bits</label><select id="stopBits"><option selected>1</option><option>2</option></select></div>
-      <div><label>Parity</label><select id="parity"><option selected>none</option><option>even</option><option>odd</option></select></div>
-      <div><label>Format</label><select id="parser"><option value="GENERIC">Generik</option><option value="AND">A&amp;D (ST,…)</option><option value="OHAUS">OHAUS/Sartorius</option></select></div>
-      <div><label>Satuan default</label><select id="unit"><option>g</option><option>kg</option><option>ct</option><option>ozt</option></select></div>
+    <div class="reading"><div class="w"><span id="w">—</span><span class="unit">g</span></div>
+      <div id="st" class="pill">Belum terhubung</div>
+      <div class="peer" id="peer"></div>
     </div>
-    <label>Perintah minta berat (opsional, mis. Q\r\n)</label><input id="cmd">
-    <label><input type="checkbox" id="comma" style="width:auto;min-height:auto"> Desimal koma</label>
   </div>
-  <div class="card"><div id="log"></div></div>
+
+  <div class="card">
+    <div class="btnrow">
+      <button class="btn-primary" id="btn-connect">Hubungkan</button>
+      <button class="btn-ghost" id="btn-disc">Putuskan</button>
+    </div>
+    <p class="sect-label">Pengaturan Koneksi</p>
+    <div class="grid2">
+      <div class="field"><label class="lbl">Baud rate</label><select id="baudRate"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+      <div class="field"><label class="lbl">Data bits</label><select id="dataBits"><option>7</option><option selected>8</option></select></div>
+      <div class="field"><label class="lbl">Stop bits</label><select id="stopBits"><option selected>1</option><option>2</option></select></div>
+      <div class="field"><label class="lbl">Parity</label><select id="parity"><option selected>none</option><option>even</option><option>odd</option></select></div>
+      <div class="field"><label class="lbl">Format</label><select id="parser"><option value="GENERIC">Generik</option><option value="AND">A&amp;D (ST,…)</option><option value="OHAUS">OHAUS/Sartorius</option></select></div>
+      <div class="field"><label class="lbl">Satuan default</label><select id="unit"><option>g</option><option>kg</option><option>ct</option><option>ozt</option></select></div>
+    </div>
+    <div class="field" style="margin-top:2px"><label class="lbl">Perintah minta berat (opsional, mis. Q\r\n)</label><input id="cmd"></div>
+    <label class="check"><input type="checkbox" id="comma"> Desimal koma</label>
+  </div>
+
+  <div class="card">
+    <p class="sect-label">Log Pembacaan</p>
+    <div class="log" id="log"></div>
+  </div>
+
+  <footer>Halaman ini berjalan lokal di perangkat ini. Tidak ada data yang dikirim ke internet selain ke jendela ERP yang membukanya.</footer>
 </main>
 <script>
 'use strict';
@@ -70,7 +162,7 @@ const FIELDS = ['baudRate', 'dataBits', 'stopBits', 'parity', 'parser', 'unit', 
 let port = null, reader = null, pipe = null, keep = false, last = null;
 const ALLOWED = /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i;
 
-function log(t, cls) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + ' ' + t; if (cls) d.className = cls; $('log').prepend(d); while ($('log').children.length > 60) $('log').lastChild.remove(); }
+function log(t, cls) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + '  ' + t; if (cls) d.className = cls; $('log').prepend(d); while ($('log').children.length > 60) $('log').lastChild.remove(); }
 function cfg() { const c = {}; FIELDS.forEach(f => { c[f] = f === 'comma' ? $(f).checked : $(f).value; }); return c; }
 function save() { try { localStorage.setItem('erp_bridge_cfg', JSON.stringify(cfg())); } catch (e) { } }
 function load() { try { const c = JSON.parse(localStorage.getItem('erp_bridge_cfg') || '{}'); FIELDS.forEach(f => { if (c[f] !== undefined) { if (f === 'comma') $(f).checked = c[f]; else $(f).value = c[f]; } }); } catch (e) { } }
@@ -102,9 +194,9 @@ function onLine(l) {
   log(l, r ? 'ok' : 'bad');
   if (!r) return;
   last = r;
-  $('w').textContent = r.grams.toFixed(3) + ' g';
-  $('st').textContent = r.stable ? 'STABIL' : 'belum stabil';
-  $('st').className = 's ' + (r.stable ? 'ok' : 'bad');
+  $('w').textContent = r.grams.toFixed(3);
+  $('st').textContent = r.stable ? 'Stabil' : 'Belum stabil';
+  $('st').className = 'pill ' + (r.stable ? 'ok' : 'warn');
   send({ type: 'ERP_SCALE_WEIGHT', grams: r.grams, stable: r.stable, raw: r.raw });
 }
 async function connect() {
@@ -142,7 +234,7 @@ async function disconnect() {
   try { if (reader) await reader.cancel(); } catch (e) { }
   try { if (pipe) await pipe; } catch (e) { }
   try { if (port) await port.close(); } catch (e) { }
-  port = null; $('st').textContent = 'Terputus'; log('Port ditutup');
+  port = null; $('st').textContent = 'Terputus'; $('st').className = 'pill'; log('Port ditutup');
 }
 async function requestWeight(cmd) {
   const c = (cmd || cfg().cmd || '').replace(/\\r/g, '\r').replace(/\\n/g, '\n');
