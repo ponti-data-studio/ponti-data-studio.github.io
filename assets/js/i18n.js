@@ -31,7 +31,6 @@ window.I18N = {
     hero_cta_secondary: 'Contact Us',
     hero_tags_label: 'Service focus',
     hero_img_alt: 'Illustration of an integrated business system dashboard',
-    hero_badge: 'Technology & Digital Products',
 
     video_eyebrow: 'Company Profile',
     video_desc: 'Get to know who we are, what we build, and how we help businesses move forward through technology.',

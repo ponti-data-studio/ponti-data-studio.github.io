@@ -54,7 +54,7 @@ window.SITE_CONFIG = {
    *      lainnya → thumbnail placeholder Ponti Data ID.
    * ------------------------------------------------------------- */
   video: {
-    url: 'https://youtu.be/59yfT2-K02E',
+    url: 'assets/video/ponti_data_id_landscape.mp4',
     thumbnail: '',
     autoplay: true,       // true = putar otomatis tanpa suara & berulang; false = tunggu tombol play
     webm: '',             // opsional (khusus MP4): versi .webm untuk ukuran lebih kecil
