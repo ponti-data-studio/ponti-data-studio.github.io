@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none" role="img" aria-labelledby="t">
+  <title id="t">Ilustrasi dashboard sistem bisnis terintegrasi</title>
+  <defs>
+    <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563EB" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#0F172A" flood-opacity=".10"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity=".05"/>
+    </filter>
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#CBD5E1"/>
+    </pattern>
+  </defs>
+
+  <!-- background dot field -->
+  <rect x="380" y="0" width="260" height="200" fill="url(#dots)" opacity=".7"/>
+  <rect x="0" y="360" width="200" height="160" fill="url(#dots)" opacity=".7"/>
+
+  <!-- main dashboard window -->
+  <g filter="url(#sh)">
+    <rect x="40" y="56" width="540" height="372" rx="20" fill="#fff"/>
+    <rect x="40.5" y="56.5" width="539" height="371" rx="19.5" stroke="#E2E8F0"/>
+  </g>
+  <!-- window bar -->
+  <path d="M40 96h540" stroke="#E2E8F0"/>
+  <circle cx="64" cy="76" r="5" fill="#E2E8F0"/><circle cx="82" cy="76" r="5" fill="#E2E8F0"/><circle cx="100" cy="76" r="5" fill="#E2E8F0"/>
+  <rect x="236" y="69" width="148" height="14" rx="7" fill="#F1F5F9"/>
+
+  <!-- sidebar -->
+  <path d="M152 96v332" stroke="#E2E8F0"/>
+  <rect x="60" y="116" width="72" height="26" rx="8" fill="#EFF6FF"/>
+  <rect x="70" y="125" width="10" height="8" rx="2" fill="#2563EB"/>
+  <rect x="86" y="126" width="36" height="6" rx="3" fill="#2563EB" opacity=".55"/>
+  <g fill="#E2E8F0">
+    <rect x="70" y="160" width="10" height="8" rx="2"/><rect x="86" y="161" width="34" height="6" rx="3"/>
+    <rect x="70" y="186" width="10" height="8" rx="2"/><rect x="86" y="187" width="28" height="6" rx="3"/>
+    <rect x="70" y="212" width="10" height="8" rx="2"/><rect x="86" y="213" width="38" height="6" rx="3"/>
+    <rect x="70" y="238" width="10" height="8" rx="2"/><rect x="86" y="239" width="30" height="6" rx="3"/>
+  </g>
+
+  <!-- KPI tiles -->
+  <g>
+    <rect x="172" y="116" width="122" height="70" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="186" y="130" width="46" height="6" rx="3" fill="#CBD5E1"/>
+    <rect x="186" y="146" width="64" height="12" rx="4" fill="#0F172A"/>
+    <path d="M186 172l12-4 10 2 12-6 12 1 12-7 18-3" stroke="#2563EB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="306" y="116" width="122" height="70" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <rect x="320" y="130" width="38" height="6" rx="3" fill="#CBD5E1"/>
+    <rect x="320" y="146" width="54" height="12" rx="4" fill="#0F172A"/>
+    <rect x="320" y="166" width="94" height="6" rx="3" fill="#E2E8F0"/>
+    <rect x="320" y="166" width="62" height="6" rx="3" fill="#2563EB"/>
+
+    <rect x="440" y="116" width="120" height="70" rx="12" fill="#1E40AF"/>
+    <rect x="454" y="130" width="40" height="6" rx="3" fill="#93C5FD" opacity=".8"/>
+    <rect x="454" y="146" width="58" height="12" rx="4" fill="#fff"/>
+    <rect x="454" y="166" width="30" height="8" rx="4" fill="#60A5FA" opacity=".55"/>
+  </g>
+
+  <!-- main chart card -->
+  <rect x="172" y="202" width="256" height="206" rx="12" fill="#fff" stroke="#E2E8F0"/>
+  <rect x="188" y="218" width="70" height="7" rx="3.5" fill="#CBD5E1"/>
+  <rect x="372" y="216" width="40" height="12" rx="6" fill="#EFF6FF"/>
+  <g stroke="#F1F5F9"><path d="M188 262h224M188 298h224M188 334h224M188 370h224"/></g>
+  <path d="M188 360c18-6 28-28 46-30s26 16 44 10 22-40 42-44 24 20 42 14 26-38 50-52v130H188z" fill="url(#area)"/>
+  <path d="M188 360c18-6 28-28 46-30s26 16 44 10 22-40 42-44 24 20 42 14 26-38 50-52" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="320" cy="296" r="5" fill="#fff" stroke="#2563EB" stroke-width="2.5"/>
+  <path d="M188 372c22-2 34-14 52-12s30 10 48 4 28-20 48-18 30 10 48 2 18-12 28-14" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>
+
+  <!-- bar card -->
+  <rect x="440" y="202" width="120" height="206" rx="12" fill="#fff" stroke="#E2E8F0"/>
+  <rect x="454" y="218" width="50" height="7" rx="3.5" fill="#CBD5E1"/>
+  <g>
+    <rect x="456" y="320" width="14" height="70" rx="4" fill="#DBEAFE"/>
+    <rect x="478" y="296" width="14" height="94" rx="4" fill="#BFDBFE"/>
+    <rect x="500" y="272" width="14" height="118" rx="4" fill="#60A5FA"/>
+    <rect x="522" y="246" width="14" height="144" rx="4" fill="#2563EB"/>
+  </g>
+
+  <!-- floating card: integration nodes -->
+  <g filter="url(#sh)">
+    <rect x="4" y="318" width="196" height="122" rx="16" fill="#fff"/>
+    <rect x="4.5" y="318.5" width="195" height="121" rx="15.5" stroke="#E2E8F0"/>
+  </g>
+  <rect x="22" y="336" width="64" height="7" rx="3.5" fill="#CBD5E1"/>
+  <g stroke="#93C5FD" stroke-width="1.5"><path d="M52 394h44M118 394h40M107 383v-14M107 405v14"/></g>
+  <rect x="94" y="380" width="26" height="26" rx="8" fill="#2563EB"/>
+  <path d="M101 393h12M107 387v12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="40" cy="394" r="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <circle cx="170" cy="394" r="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <circle cx="107" cy="360" r="9" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <circle cx="107" cy="428" r="9" fill="#EFF6FF" stroke="#BFDBFE"/>
+
+  <!-- floating card: progress ring -->
+  <g filter="url(#sh)">
+    <rect x="486" y="380" width="150" height="112" rx="16" fill="#fff"/>
+    <rect x="486.5" y="380.5" width="149" height="111" rx="15.5" stroke="#E2E8F0"/>
+  </g>
+  <circle cx="530" cy="436" r="24" stroke="#E2E8F0" stroke-width="7"/>
+  <circle cx="530" cy="436" r="24" stroke="#2563EB" stroke-width="7" stroke-linecap="round" stroke-dasharray="113 151" transform="rotate(-90 530 436)"/>
+  <rect x="566" y="420" width="52" height="7" rx="3.5" fill="#CBD5E1"/>
+  <rect x="566" y="434" width="40" height="12" rx="4" fill="#0F172A"/>
+  <rect x="566" y="452" width="30" height="6" rx="3" fill="#E2E8F0"/>
+</svg>

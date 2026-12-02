@@ -1,0 +1,158 @@
+/**
+ * Terjemahan bahasa Inggris (EN).
+ * Teks bahasa Indonesia (bahasa utama) ditulis langsung di index.html,
+ * sehingga mesin pencari selalu membaca versi Indonesia.
+ * Kunci di bawah harus sama dengan atribut data-i18n di HTML.
+ */
+window.I18N = {
+  en: {
+    meta_title: 'Ponti Data ID | Technology Solutions & Digital Product Development',
+    meta_description: 'Ponti Data ID is a technology company building custom software, web applications, ERP systems, business process automation, and digital products for businesses in Indonesia and global markets.',
+    skip: 'Skip to main content',
+    brand_home: 'Ponti Data ID — Home',
+    nav_label: 'Main navigation',
+    nav_mobile_label: 'Mobile navigation',
+    nav_home: 'Home',
+    nav_about: 'About Us',
+    nav_services: 'Services',
+    nav_solutions: 'Solutions',
+    nav_products: 'Products',
+    nav_portfolio: 'Portfolio',
+    nav_contact: 'Contact',
+    nav_cta: "Let's Talk",
+    nav_cta_long: "Let's Talk",
+    lang_label: 'Choose language',
+    menu_open: 'Open menu',
+    menu_close: 'Close menu',
+
+    hero_eyebrow: 'Technology Solutions & Digital Product Development',
+    hero_sub: 'Ponti Data ID delivers technology solutions and digital product development to help businesses, organizations, and enterprises grow more efficient, integrated, and competitive.',
+    hero_cta_primary: 'Explore Our Solutions',
+    hero_cta_secondary: 'Contact Us',
+    hero_tags_label: 'Service focus',
+    hero_img_alt: 'Illustration of an integrated business system dashboard',
+    hero_badge: 'Technology & Digital Products',
+
+    video_eyebrow: 'Company Profile',
+    video_desc: 'Get to know who we are, what we build, and how we help businesses move forward through technology.',
+    video_thumb_alt: 'Ponti Data ID introduction video thumbnail',
+    video_play: 'Play the Ponti Data ID introduction video',
+    video_soon: 'Introduction video coming soon',
+
+    about_eyebrow: 'About Us',
+    about_desc: 'Ponti Data ID is a technology company focused on developing digital solutions, information systems, and software products that help businesses and organizations tackle operational challenges in the digital era.',
+    about_link: 'Our vision & mission',
+    focus_1: 'Building applications and digital systems based on business needs.',
+    focus_2: 'Developing innovative, scalable digital products centered on user needs.',
+    focus_3: 'Helping organizations improve efficiency, productivity, and operational integration through technology.',
+
+    services_eyebrow: 'Services',
+    services_lead: 'From design to implementation, we build systems that fit the way your business works.',
+    learn_more: 'Learn More',
+
+    solutions_eyebrow: 'Solutions',
+    solutions_lead: 'Digital solution categories we can build and tailor to your business processes.',
+
+    tech_eyebrow: 'Technology & Development',
+    tech_lead: 'We choose technology based on each project’s needs — not the other way around.',
+    tech_fe: 'Responsive, easy-to-use web interfaces.',
+    tech_be: 'Business logic, authentication, and application services.',
+    tech_db: 'Well-structured, secure data ready to grow.',
+    tech_cloud: 'Managed cloud services for hosting and data.',
+    tech_api: 'Connecting your existing applications and systems.',
+    tech_ai: 'Automating routine tasks and workflows.',
+    tech_stack_label: 'Technologies & platforms we can use',
+    tech_note: 'The technology mix is chosen to fit the needs, scale, and context of each project.',
+
+    products_eyebrow: 'Products',
+    products_lead: 'Digital products developed by Ponti Data ID to address real operational needs.',
+
+    why_eyebrow: 'Why Us',
+    why_1: 'Every system is designed around your business needs and processes.',
+    why_2: 'Solutions can be tailored to your company’s operational requirements.',
+    why_3: 'Built with long-term growth and technology needs in mind.',
+    why_4: 'Putting user experience and operational ease first.',
+    why_5: 'Supporting integration across business processes and systems.',
+    why_6: 'Focused on long-term collaboration and continuous development.',
+
+    portfolio_eyebrow: 'Portfolio',
+    portfolio_lead: 'Selected case studies of digital solutions we design and build.',
+
+    vision_eyebrow: 'Our Vision',
+    vision_text: '“To become an innovative and trusted technology company at a global level, by developing digital solutions and products that create real impact for the progress of businesses, organizations, and society.”',
+    vision_commit: 'We are committed to continuously developing technology solutions that are innovative, reliable, and create real impact for every business and organization we serve.',
+    mission_title: 'Mission',
+    mission_1: 'Helping businesses and organizations go through digital transformation.',
+    mission_2: 'Developing innovative and relevant technology solutions.',
+    mission_3: 'Delivering systems that improve operational efficiency.',
+    mission_4: 'Building solutions around customer needs and success.',
+    mission_5: 'Developing products and services to global standards.',
+    mission_6: 'Building sustainable company growth.',
+    values_title: 'Core Values',
+
+    cta_desc: 'Have a business challenge or a digital idea? Let’s turn it into a solution.',
+    cta_primary: 'Start a Project',
+    cta_secondary: 'Contact Our Team',
+
+    footer_desc: 'A technology company building software, enterprise systems, and digital products for businesses in Indonesia and global markets.',
+    social_label: 'Social media',
+    footer_company: 'Company',
+    footer_services: 'Our Services',
+    footer_solutions: 'Our Solutions',
+    footer_products: 'Our Products',
+    footer_support: 'Support',
+    footer_contact: 'Contact Us',
+    footer_privacy: 'Privacy Policy',
+    footer_terms: 'Terms & Conditions',
+    footer_contact_title: 'Contact',
+    to_top: 'Back to top'
+  },
+
+  /* String untuk konten yang dirender dari config.js (kedua bahasa) */
+  ui: {
+    id: {
+      learn_more: 'Pelajari',
+      visit_product: 'Lihat produk',
+      view_project: 'Lihat detail',
+      status_live: 'Tersedia',
+      status_beta: 'Beta',
+      status_development: 'Dalam pengembangan',
+      products_empty_title: 'Showcase produk sedang disiapkan',
+      products_empty_text: 'Produk digital Ponti Data ID akan ditampilkan di sini setelah resmi diluncurkan. Sementara itu, kami siap membantu mengembangkan solusi yang sesuai dengan kebutuhan Anda.',
+      portfolio_empty_title: 'Studi kasus sedang dikurasi',
+      portfolio_empty_text: 'Kami sedang menyiapkan studi kasus yang dapat dipublikasikan. Hubungi tim kami untuk berdiskusi tentang kebutuhan proyek Anda.',
+      empty_cta: 'Diskusikan kebutuhan Anda',
+      video_soon: 'Video perkenalan segera hadir',
+      video_ready: 'Tonton video',
+      email: 'Email',
+      whatsapp: 'WhatsApp',
+      location: 'Lokasi',
+      service_msg: 'Halo Ponti Data ID, saya ingin konsultasi tentang layanan {service}.',
+      menu_open: 'Buka menu',
+      menu_close: 'Tutup menu',
+      opens_new: '(membuka tab baru)'
+    },
+    en: {
+      learn_more: 'Learn More',
+      visit_product: 'Visit product',
+      view_project: 'View details',
+      status_live: 'Available',
+      status_beta: 'Beta',
+      status_development: 'In development',
+      products_empty_title: 'Product showcase in preparation',
+      products_empty_text: 'Ponti Data ID digital products will be featured here once officially launched. In the meantime, we are ready to help build a solution that fits your needs.',
+      portfolio_empty_title: 'Case studies are being curated',
+      portfolio_empty_text: 'We are preparing case studies that can be published. Contact our team to discuss your project needs.',
+      empty_cta: 'Discuss your needs',
+      video_soon: 'Introduction video coming soon',
+      video_ready: 'Watch video',
+      email: 'Email',
+      whatsapp: 'WhatsApp',
+      location: 'Location',
+      service_msg: 'Hello Ponti Data ID, I would like to consult about your {service} service.',
+      menu_open: 'Open menu',
+      menu_close: 'Close menu',
+      opens_new: '(opens in a new tab)'
+    }
+  }
+};
