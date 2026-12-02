@@ -22,7 +22,7 @@ Cukup unggah isi folder ini ke hosting mana pun.
 
 ```
 ponti-data-id/
-├── index.html               ← homepage (13 section)
+├── index.html               ← homepage
 ├── faq.html                 ← FAQ
 ├── privacy-policy.html      ← Kebijakan Privasi
 ├── terms.html               ← Syarat & Ketentuan
@@ -34,7 +34,7 @@ ponti-data-id/
     ├── js/i18n.js           ← terjemahan bahasa Inggris
     ├── js/main.js           ← logika (tidak perlu diubah)
     ├── fonts/               ← Plus Jakarta Sans & Inter (self-hosted)
-    ├── img/                 ← logo, favicon, OG image, thumbnail, ilustrasi
+    ├── img/                 ← logo, favicon, OG image, thumbnail video
     │   ├── products/        ← taruh logo produk di sini
     │   └── portfolio/       ← taruh thumbnail portofolio di sini
     └── video/               ← taruh file video MP4 di sini (opsional)
@@ -79,9 +79,16 @@ Kolom yang kosong otomatis disembunyikan (mis. ikon media sosial tanpa URL tidak
 
 ## 4. Menambahkan video perkenalan
 
-Section **"Discover Ponti Data ID"** memakai teknik *facade*: yang dimuat saat halaman dibuka hanya gambar thumbnail + tombol play. Player video (YouTube/Vimeo/MP4) baru dimuat **setelah pengunjung menekan play** — halaman tetap ringan, dan video tidak pernah autoplay dengan suara.
+Video perkenalan tampil di **hero** (bagian paling atas homepage, di sebelah judul), menggantikan ilustrasi dashboard.
 
-Selama `video.url` masih kosong, section menampilkan thumbnail placeholder bertuliskan *"Video perkenalan segera hadir"* tanpa tombol play.
+**Perilaku autoplay**
+- Setelah halaman selesai dimuat, video **otomatis diputar tanpa suara (muted)** dan berulang (loop). Pengunjung bisa menyalakan suara lewat kontrol bawaan player.
+- Video baru dimuat setelah halaman siap, sehingga tampilan awal tetap cepat. Sebelum itu yang terlihat adalah thumbnail.
+- Browser modern hanya mengizinkan autoplay bila video muted — karena itu autoplay dengan suara memang tidak dilakukan.
+- Pengunjung yang mengaktifkan *"reduce motion"* di perangkatnya **tidak** diputarkan otomatis; mereka melihat thumbnail dengan tombol play (klik = diputar dengan suara).
+- Ingin menonaktifkan autoplay? Set `autoplay: false` di config.
+
+Selama `video.url` masih kosong, hero menampilkan thumbnail placeholder bertuliskan *"Video perkenalan segera hadir"* tanpa tombol play.
 
 Semua pengaturan ada di `assets/js/config.js`:
 
@@ -89,6 +96,7 @@ Semua pengaturan ada di `assets/js/config.js`:
 video: {
   url: '',          // ← tempel link video di sini
   thumbnail: '',    // ← gambar sampul 16:9 (opsional)
+  autoplay: true,   // true = otomatis & tanpa suara; false = tunggu tombol play
   webm: '',         // opsional, khusus MP4
   captions: '',     // opsional, subtitle .vtt khusus MP4
   duration: '',     // opsional, mis. '2:30'
@@ -181,14 +189,15 @@ video: {
    Ponti Data ID membantu bisnis bertransformasi secara digital.
    ```
 
-Video self-hosted memakai `preload` minimal dan hanya dibuat saat tombol play ditekan, sehingga tidak membebani loading awal.
+Untuk autoplay yang lancar di HP, **ukuran file MP4 sebaiknya kecil (di bawah ±10 MB)** — pertimbangkan versi 1280×720 atau durasi singkat/looping. Video MP4 baru diunduh setelah halaman selesai dimuat.
 
 > **Batas hosting:** GitHub Pages menolak file > 100 MB; beberapa shared hosting membatasi ukuran unggah. Untuk video besar, YouTube/Vimeo lebih aman.
 
 ### Thumbnail kustom
 
+- Thumbnail terlihat sebelum video mulai dan saat autoplay dinonaktifkan.
 - Rasio **16:9**, ukuran **1920×1080** (minimal 1280×720), format **WebP** (atau JPG), usahakan < 250 KB.
-- Hindari teks penting di pojok kiri-bawah — area itu tertutup judul video, dan bagian tengah tertutup tombol play.
+- Hindari teks penting di pojok kiri-bawah (tertutup judul) dan di tengah (tertutup tombol play, bila tampil).
 - Simpan sebagai `assets/img/video-thumbnail.webp`, lalu isi `thumbnail: 'assets/img/video-thumbnail.webp'`.
 - Membuat thumbnail dari frame detik ke-5 video:
 
@@ -214,7 +223,8 @@ Video self-hosted memakai `preload` minimal dan hanya dibuat saat tombol play di
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| Tombol play tidak muncul | `video.url` masih kosong, atau ada salah ketik (cek Console). |
+| Tombol play tidak muncul | `video.url` masih kosong, atau ada salah ketik (cek Console). Saat autoplay aktif, tombol memang hanya terlihat sebentar sebelum video mulai. |
+| Video tidak autoplay | Pengunjung memakai *reduce motion*, `autoplay: false`, atau hemat data/baterai di browser HP. Tombol play tetap tersedia. |
 | YouTube: *"Video unavailable"* / *"Playback on other websites has been disabled"* | Aktifkan *Allow embedding* di YouTube Studio; pastikan video tidak Private. |
 | Vimeo: *"Because of its privacy settings…"* | Ubah pengaturan embed Vimeo ke *Anywhere* atau tambahkan domain Anda. |
 | MP4 tidak jalan / layar hitam | Pastikan codec **H.264 + AAC** (bukan HEVC/H.265), path benar dan huruf besar-kecil sama persis (`Company-Profile.mp4` ≠ `company-profile.mp4` di server Linux). |
@@ -259,10 +269,6 @@ Untuk mengganti: timpa file `logo-mark-160.png` dan `logo-mark-160.webp` dengan 
 ### Favicon & OG image
 
 Timpa file di `assets/img/`: `favicon.ico`, `favicon-32.png`, `apple-touch-icon.png` (180×180), `icon-192.png`, `icon-512.png`, `og-image.jpg` (1200×630, gambar saat link dibagikan di WhatsApp/LinkedIn).
-
-### Ilustrasi hero
-
-`assets/img/hero-illustration.svg` (rasio ±640×520). Ganti file atau ubah `assets.heroIllustration`.
 
 ### Layanan
 

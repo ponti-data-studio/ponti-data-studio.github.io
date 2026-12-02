@@ -68,10 +68,6 @@
         img.src = A.logo;
       });
     }
-    if (A.heroIllustration) {
-      var h = $('img[data-config-hero]');
-      if (h && h.getAttribute('src') !== A.heroIllustration) h.src = A.heroIllustration;
-    }
     if (A.favicon) {
       var f = $('link[rel="icon"][type="image/png"]');
       if (f && f.getAttribute('href') !== A.favicon) f.href = A.favicon;
@@ -399,20 +395,24 @@
     updateVideoMeta();
 
     var title = loc(V.title) || 'Ponti Data ID';
-    function mount() {
+    var mounted = false;
+    function mount(muted) {
+      if (mounted) return; mounted = true;
       var el;
       if (video.type === 'youtube' || video.type === 'vimeo') {
         el = document.createElement('iframe');
         el.src = video.type === 'youtube'
-          ? 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1'
-          : 'https://player.vimeo.com/video/' + video.id + '?autoplay=1&dnt=1&title=0&byline=0&portrait=0' + (video.hash ? '&h=' + video.hash : '');
+          ? 'https://www.youtube-nocookie.com/embed/' + video.id + '?autoplay=1&rel=0&playsinline=1&modestbranding=1' + (muted ? '&mute=1&loop=1&playlist=' + video.id : '')
+          : 'https://player.vimeo.com/video/' + video.id + '?autoplay=1&dnt=1&title=0&byline=0&portrait=0' + (muted ? '&muted=1&loop=1' : '') + (video.hash ? '&h=' + video.hash : '');
         el.title = title;
-        el.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
+        el.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
         el.allowFullscreen = true;
         el.referrerPolicy = 'strict-origin-when-cross-origin';
       } else {
         el = document.createElement('video');
-        el.controls = true; el.playsInline = true; el.preload = 'metadata';
+        el.controls = true; el.playsInline = true; el.preload = 'auto';
+        el.muted = !!muted; el.loop = !!muted; el.autoplay = true;
+        el.setAttribute('playsinline', ''); if (muted) el.setAttribute('muted', '');
         el.poster = thumb.currentSrc || thumb.src;
         el.setAttribute('aria-label', title);
         if (V.webm) { var w = document.createElement('source'); w.src = V.webm; w.type = 'video/webm'; el.appendChild(w); }
@@ -426,9 +426,20 @@
       frame.appendChild(el);
       frame.classList.add('is-playing');
       if (el.tagName === 'VIDEO') { var p = el.play(); if (p && p.catch) p.catch(function () {}); }
-      el.focus();
+      else if (!muted) el.focus();
     }
-    play.addEventListener('click', mount);
+    // Klik manual (mis. pengguna dengan "reduced motion") → putar dengan suara.
+    play.addEventListener('click', function () { mount(false); });
+
+    // Autoplay tanpa suara setelah halaman selesai dimuat (tidak menghambat render awal).
+    // Dimatikan bila video.autoplay === false atau pengguna memilih prefers-reduced-motion.
+    if (V.autoplay !== false && !reduceMotion) {
+      var start = function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(function () { mount(true); }, { timeout: 1500 });
+        else setTimeout(function () { mount(true); }, 300);
+      };
+      if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    }
   }
 
   /* ---------- config sanity check (dev aid) ---------- */

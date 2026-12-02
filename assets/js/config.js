@@ -31,17 +31,17 @@ window.SITE_CONFIG = {
   },
 
   /* ---------------------------------------------------------------
-   * 2. ASET (logo, favicon, ilustrasi hero)
+   * 2. ASET (logo, favicon)
    *    Ganti file di folder assets/img atau ubah path di sini.
    * ------------------------------------------------------------- */
   assets: {
     logo: 'assets/img/logo-mark-160.png',          // logo resmi (navbar, hero badge, footer)
-    favicon: 'assets/img/favicon-32.png',
-    heroIllustration: 'assets/img/hero-illustration.svg'
+    favicon: 'assets/img/favicon-32.png'
   },
 
   /* ---------------------------------------------------------------
-   * 3. VIDEO PERKENALAN (16:9)  — lihat README bagian "Menambahkan Video"
+   * 3. VIDEO PERKENALAN (16:9) — tampil di HERO (menggantikan ilustrasi),
+   *    autoplay TANPA SUARA. Lihat README bagian "Menambahkan Video"
    *
    *    url: cukup tempel salah satu:
    *      - YouTube : 'https://www.youtube.com/watch?v=XXXXXXXXXXX'  atau 'https://youtu.be/XXXXXXXXXXX'
@@ -56,6 +56,7 @@ window.SITE_CONFIG = {
   video: {
     url: 'https://youtu.be/59yfT2-K02E',
     thumbnail: '',
+    autoplay: true,       // true = putar otomatis tanpa suara & berulang; false = tunggu tombol play
     webm: '',             // opsional (khusus MP4): versi .webm untuk ukuran lebih kecil
     captions: '',         // opsional (khusus MP4): file subtitle .vtt, contoh 'assets/video/company-profile.id.vtt'
     duration: '',         // opsional, contoh '2:30' — tampil di bawah judul video

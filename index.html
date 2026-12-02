@@ -151,7 +151,19 @@
       </div>
 
       <div class="hero-visual reveal" style="--d:120ms">
-        <img class="hero-illustration" data-config-hero src="assets/img/hero-illustration.svg" width="640" height="520" alt="Ilustrasi dashboard sistem bisnis yang terintegrasi" data-i18n-attr="alt:hero_img_alt" fetchpriority="high" decoding="async">
+        <!-- Video perkenalan: diatur di assets/js/config.js (video.url). Autoplay tanpa suara. -->
+        <div class="video-frame" data-video>
+          <img class="video-thumb" data-video-thumb src="assets/img/video-thumbnail-placeholder.webp" width="1920" height="1080" alt="Thumbnail video perkenalan Ponti Data ID" data-i18n-attr="alt:video_thumb_alt" fetchpriority="high" decoding="async">
+          <div class="video-overlay">
+            <button class="video-play" type="button" data-video-play aria-label="Putar video perkenalan Ponti Data ID" data-i18n-attr="aria-label:video_play">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
+            </button>
+            <div class="video-caption">
+              <span class="video-caption-title">Discover Ponti Data ID</span>
+              <span class="video-caption-meta" data-video-meta data-i18n="video_soon">Video perkenalan segera hadir</span>
+            </div>
+          </div>
+        </div>
         <div class="hero-badge">
           <picture>
             <source srcset="assets/img/logo-mark-160.webp" type="image/webp">
@@ -160,31 +172,6 @@
           <div>
             <strong>Ponti Data ID</strong>
             <span data-i18n="hero_badge">Technology &amp; Digital Products</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 03 INTRO VIDEO ============ -->
-  <section class="section section-alt section-video" id="discover" aria-labelledby="video-title">
-    <div class="container">
-      <header class="section-head center reveal">
-        <p class="eyebrow" data-i18n="video_eyebrow">Profil Perusahaan</p>
-        <h2 class="section-title" id="video-title">Discover Ponti Data ID</h2>
-        <p class="section-lead" data-i18n="video_desc">Kenali siapa kami, apa yang kami bangun, dan bagaimana kami membantu bisnis bergerak maju melalui teknologi.</p>
-      </header>
-
-      <div class="video-frame reveal" data-video>
-        <!-- Facade: thumbnail + tombol play. Player dimuat hanya saat diklik (lazy). Konfigurasi di assets/js/config.js -->
-        <img class="video-thumb" data-video-thumb src="assets/img/video-thumbnail-placeholder.webp" width="1920" height="1080" alt="Thumbnail video perkenalan Ponti Data ID" data-i18n-attr="alt:video_thumb_alt" loading="lazy" decoding="async">
-        <div class="video-overlay">
-          <button class="video-play" type="button" data-video-play aria-label="Putar video perkenalan Ponti Data ID" data-i18n-attr="aria-label:video_play">
-            <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>
-          </button>
-          <div class="video-caption">
-            <span class="video-caption-title">Discover Ponti Data ID</span>
-            <span class="video-caption-meta" data-video-meta data-i18n="video_soon">Video perkenalan segera hadir</span>
           </div>
         </div>
       </div>
