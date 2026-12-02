@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  ScaleBridge.html — Jembatan timbangan RS232C/USB-Serial untuk ERP Perhiasan.
+
+  MENGAPA ADA FILE INI?
+  Web App Apps Script berjalan di dalam iframe sandbox milik Google
+  (*.googleusercontent.com). Bila Permissions Policy iframe tersebut tidak
+  mengizinkan "serial", navigator.serial.requestPort() akan ditolak.
+  Halaman ini dijalankan di LUAR iframe (top-level, secure context), membaca
+  timbangan via Web Serial, lalu mengirim berat ke aplikasi ERP lewat
+  window.postMessage.
+
+  CARA PAKAI (PC kasir/operator, Chrome/Edge desktop):
+   1. Simpan file ini di folder, mis. C:\erp-bridge\ScaleBridge.html
+   2. Jalankan server lokal di folder tsb:  python -m http.server 8080
+      (localhost dianggap secure context oleh Chrome)
+   3. Di ERP: menu Perangkat → isi URL Scale Bridge:
+      http://localhost:8080/ScaleBridge.html → Simpan → "Buka Scale Bridge"
+   4. Di jendela bridge: atur baud rate/format → Hubungkan → pilih port.
+   5. Kembali ke form ERP, tekan "Tarik" pada kolom berat.
+
+  Tidak memerlukan library eksternal. Tidak menyimpan data apa pun selain
+  pengaturan timbangan di localStorage halaman ini.
+-->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ERP Scale Bridge</title>
+<style>
+  body { font-family: system-ui, Segoe UI, Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+  header { background: #1e3a8a; color: #fff; padding: 12px 16px; font-weight: 600; }
+  main { padding: 16px; max-width: 420px; margin: 0 auto; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .w { font-size: 40px; font-weight: 700; text-align: center; }
+  .s { text-align: center; font-size: 13px; color: #475569; }
+  label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 3px; }
+  input, select { width: 100%; box-sizing: border-box; min-height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 6px 10px; font-size: 15px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 14px; font-weight: 600; cursor: pointer; }
+  .p { background: #1e3a8a; color: #fff; } .g { background: #e2e8f0; }
+  #log { font-family: monospace; font-size: 12px; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 8px; height: 120px; overflow-y: auto; }
+  .ok { color: #047857; } .bad { color: #be123c; }
+</style>
+</head>
+<body>
+<header>⚖️ ERP Scale Bridge</header>
+<main>
+  <div class="card"><div class="w" id="w">— g</div><div class="s" id="st">Belum terhubung</div><div class="s" id="peer"></div></div>
+  <div class="card">
+    <div class="row"><button class="p" id="btn-connect">Hubungkan</button><button class="g" id="btn-disc">Putuskan</button></div>
+    <div class="row">
+      <div><label>Baud rate</label><select id="baudRate"><option>1200</option><option>2400</option><option>4800</option><option selected>9600</option><option>19200</option><option>38400</option><option>57600</option><option>115200</option></select></div>
+      <div><label>Data bits</label><select id="dataBits"><option>7</option><option selected>8</option></select></div>
+      <div><label>Stop bits</label><select id="stopBits"><option selected>1</option><option>2</option></select></div>
+      <div><label>Parity</label><select id="parity"><option selected>none</option><option>even</option><option>odd</option></select></div>
+      <div><label>Format</label><select id="parser"><option value="GENERIC">Generik</option><option value="AND">A&amp;D (ST,…)</option><option value="OHAUS">OHAUS/Sartorius</option></select></div>
+      <div><label>Satuan default</label><select id="unit"><option>g</option><option>kg</option><option>ct</option><option>ozt</option></select></div>
+    </div>
+    <label>Perintah minta berat (opsional, mis. Q\r\n)</label><input id="cmd">
+    <label><input type="checkbox" id="comma" style="width:auto;min-height:auto"> Desimal koma</label>
+  </div>
+  <div class="card"><div id="log"></div></div>
+</main>
+<script>
+'use strict';
+const UNIT = { g: 1, gr: 1, gram: 1, kg: 1000, mg: 0.001, ct: 0.2, oz: 28.349523125, ozt: 31.1034768, lb: 453.59237, dwt: 1.55517384 };
+const $ = id => document.getElementById(id);
+const FIELDS = ['baudRate', 'dataBits', 'stopBits', 'parity', 'parser', 'unit', 'cmd', 'comma'];
+let port = null, reader = null, pipe = null, keep = false, last = null;
+const ALLOWED = /^https:\/\/([a-z0-9-]+\.)*(googleusercontent\.com|google\.com)$/i;
+
+function log(t, cls) { const d = document.createElement('div'); d.textContent = new Date().toLocaleTimeString() + ' ' + t; if (cls) d.className = cls; $('log').prepend(d); while ($('log').children.length > 60) $('log').lastChild.remove(); }
+function cfg() { const c = {}; FIELDS.forEach(f => { c[f] = f === 'comma' ? $(f).checked : $(f).value; }); return c; }
+function save() { try { localStorage.setItem('erp_bridge_cfg', JSON.stringify(cfg())); } catch (e) { } }
+function load() { try { const c = JSON.parse(localStorage.getItem('erp_bridge_cfg') || '{}'); FIELDS.forEach(f => { if (c[f] !== undefined) { if (f === 'comma') $(f).checked = c[f]; else $(f).value = c[f]; } }); } catch (e) { } }
+
+function parse(raw) {
+  const c = cfg();
+  const line = String(raw).replace(/[\x00-\x08\x0b-\x1f\x7f]/g, '').trim();
+  if (!line) return null;
+  let num, unit = '', stable = true;
+  if (c.parser === 'AND') {
+    const m = /^(ST|US|OL|QT|WT)\s*,\s*([+-]?\s*[\d.,]+)\s*([a-zA-Z]*)/.exec(line);
+    if (!m || m[1] === 'OL') return null; num = m[2]; unit = m[3]; stable = m[1] === 'ST' || m[1] === 'QT';
+  } else {
+    const m = /([+-]?\s*\d[\d.,]*)\s*([a-zA-Z]{1,5})?\s*(\?)?/.exec(line);
+    if (!m) return null; num = m[1]; unit = m[2] || ''; stable = !m[3] && !/\b(US|UNSTABLE|MOTION)\b|\?/i.test(line);
+  }
+  num = num.replace(/\s/g, '');
+  num = c.comma ? num.replace(/\./g, '').replace(',', '.') : num.replace(/,/g, '');
+  const v = Number(num); if (!isFinite(v)) return null;
+  const f = UNIT[(unit || c.unit).toLowerCase()]; if (!f) return null;
+  return { grams: Math.round(v * f * 1000) / 1000, stable, raw: line };
+}
+function send(msg) {
+  if (!window.opener || window.opener.closed) { $('peer').textContent = 'Jendela ERP tidak terhubung (buka bridge dari menu Perangkat).'; return; }
+  try { window.opener.postMessage(msg, '*'); $('peer').textContent = 'Terhubung ke jendela ERP'; } catch (e) { $('peer').textContent = 'Gagal mengirim ke ERP: ' + e.message; }
+}
+function onLine(l) {
+  const r = parse(l);
+  log(l, r ? 'ok' : 'bad');
+  if (!r) return;
+  last = r;
+  $('w').textContent = r.grams.toFixed(3) + ' g';
+  $('st').textContent = r.stable ? 'STABIL' : 'belum stabil';
+  $('st').className = 's ' + (r.stable ? 'ok' : 'bad');
+  send({ type: 'ERP_SCALE_WEIGHT', grams: r.grams, stable: r.stable, raw: r.raw });
+}
+async function connect() {
+  if (!('serial' in navigator)) return alert('Browser ini tidak mendukung Web Serial. Gunakan Chrome/Edge desktop terbaru.');
+  if (!window.isSecureContext) return alert('Halaman harus dibuka via https:// atau http://localhost agar Web Serial aktif.');
+  save();
+  const c = cfg();
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: Number(c.baudRate), dataBits: Number(c.dataBits), stopBits: Number(c.stopBits), parity: c.parity, bufferSize: 4096 });
+  } catch (e) { log('Gagal membuka port: ' + e.message, 'bad'); port = null; return; }
+  log('Port terbuka @' + c.baudRate, 'ok');
+  keep = true;
+  while (port && port.readable && keep) {
+    const dec = new TextDecoderStream();
+    pipe = port.readable.pipeTo(dec.writable).catch(() => { });
+    reader = dec.readable.getReader();
+    let buf = '';
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += value || '';
+        const parts = buf.split(/\r\n|\r|\n|\x03/); buf = parts.pop();
+        parts.forEach(p => p.trim() && onLine(p));
+        if (buf.length > 256) buf = buf.slice(-64);
+      }
+    } catch (e) { log('Baca serial: ' + e.message, 'bad'); }
+    finally { try { reader.releaseLock(); } catch (e) { } }
+    await pipe;
+  }
+}
+async function disconnect() {
+  keep = false;
+  try { if (reader) await reader.cancel(); } catch (e) { }
+  try { if (pipe) await pipe; } catch (e) { }
+  try { if (port) await port.close(); } catch (e) { }
+  port = null; $('st').textContent = 'Terputus'; log('Port ditutup');
+}
+async function requestWeight(cmd) {
+  const c = (cmd || cfg().cmd || '').replace(/\\r/g, '\r').replace(/\\n/g, '\n');
+  if (!c || !port || !port.writable) { if (last) send({ type: 'ERP_SCALE_WEIGHT', grams: last.grams, stable: last.stable, raw: last.raw }); return; }
+  const w = port.writable.getWriter();
+  try { await w.write(new TextEncoder().encode(c)); } finally { w.releaseLock(); }
+}
+window.addEventListener('message', ev => {
+  if (!ALLOWED.test(ev.origin)) return;
+  if (ev.data && ev.data.type === 'ERP_SCALE_REQUEST') requestWeight(ev.data.cmd);
+});
+$('btn-connect').onclick = connect;
+$('btn-disc').onclick = disconnect;
+FIELDS.forEach(f => $(f).addEventListener('change', save));
+load();
+setInterval(() => send({ type: 'ERP_SCALE_HELLO' }), 3000);
+send({ type: 'ERP_SCALE_HELLO' });
+</script>
+</body>
+</html>
