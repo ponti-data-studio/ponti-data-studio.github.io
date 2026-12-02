@@ -559,3 +559,18 @@ section[id], [id="footer-contact"] { scroll-margin-top: var(--header-h); }
   .js .reveal:not(.is-visible) { opacity: 1; }
   .hero { padding-top: 24px; }
 }
+
+/* Hero polos putih agar video berlatar putih menyatu tanpa batas terlihat */
+.hero-bg { display: none; }
+
+/* ---------- Hero video: bare (tanpa border / kontrol), menyatu dengan halaman ---------- */
+.video-frame.is-bare { border: 0; box-shadow: none; border-radius: 0; background: transparent; overflow: visible; }
+.video-frame.is-bare .video-player {
+  background: transparent; object-fit: contain; pointer-events: none; -webkit-user-select: none; user-select: none;
+  opacity: 0; transition: opacity .6s var(--ease);
+}
+.video-frame.is-bare.is-ready .video-player { opacity: 1; }
+.video-frame.is-bare .video-thumb { object-fit: contain; }
+video::-webkit-media-controls { display: none !important; }
+video::-webkit-media-controls-enclosure { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .video-frame.is-bare .video-player { transition: none; } }

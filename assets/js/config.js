@@ -56,10 +56,8 @@ window.SITE_CONFIG = {
   video: {
     url: 'assets/video/ponti_data_id_landscape.mp4',
     thumbnail: '',
-    autoplay: true,       // true = putar otomatis tanpa suara & berulang; false = tunggu tombol play
+    autoplay: true,       // true = putar otomatis, tanpa suara, tanpa kontrol, berulang (loop); false = hanya tampil gambar pertama
     webm: '',             // opsional (khusus MP4): versi .webm untuk ukuran lebih kecil
-    captions: '',         // opsional (khusus MP4): file subtitle .vtt, contoh 'assets/video/company-profile.id.vtt'
-    duration: '',         // opsional, contoh '2:30' — tampil di bawah judul video
     title: { id: 'Video perkenalan Ponti Data ID', en: 'Ponti Data ID introduction video' }
   },
 

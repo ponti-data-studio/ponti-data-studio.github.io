@@ -81,14 +81,16 @@ Kolom yang kosong otomatis disembunyikan (mis. ikon media sosial tanpa URL tidak
 
 Video perkenalan tampil di **hero** (bagian paling atas homepage, di sebelah judul), menggantikan ilustrasi dashboard.
 
-**Perilaku autoplay**
-- Setelah halaman selesai dimuat, video **otomatis diputar tanpa suara (muted)** dan berulang (loop). Pengunjung bisa menyalakan suara lewat kontrol bawaan player.
-- Video baru dimuat setelah halaman siap, sehingga tampilan awal tetap cepat. Sebelum itu yang terlihat adalah thumbnail.
-- Browser modern hanya mengizinkan autoplay bila video muted — karena itu autoplay dengan suara memang tidak dilakukan.
-- Pengunjung yang mengaktifkan *"reduce motion"* di perangkatnya **tidak** diputarkan otomatis; mereka melihat thumbnail dengan tombol play (klik = diputar dengan suara).
-- Ingin menonaktifkan autoplay? Set `autoplay: false` di config.
+**Tampilan & perilaku**
+- Video tampil **polos**: tanpa border, tanpa bayangan, tanpa sudut membulat, dan **tanpa kontrol** (tidak ada tombol play/pause, durasi, atau progress bar).
+- Setelah halaman dimuat, video **otomatis diputar tanpa suara dan berulang terus (loop)**.
+- Latar hero dibuat putih polos. **Gunakan video dengan latar putih (#FFFFFF)** agar menyatu sempurna dengan halaman; jika latar video berwarna lain, tepinya akan terlihat.
+- Rasio frame 16:9. Video dengan rasio lain akan ditampilkan utuh (tidak terpotong).
+- Pengunjung dengan *"reduce motion"* aktif hanya melihat frame pertama (tidak bergerak).
+- Ingin menonaktifkan pemutaran? Set `autoplay: false` (hanya frame pertama yang tampil).
+- Untuk YouTube/Vimeo, kontrolnya disembunyikan dan embed tidak bisa diklik; pada YouTube, logo/judul kecil bawaan player kadang masih muncul sesaat. Untuk tampilan paling bersih, **gunakan file MP4**.
 
-Selama `video.url` masih kosong, hero menampilkan thumbnail placeholder bertuliskan *"Video perkenalan segera hadir"* tanpa tombol play.
+Selama `video.url` masih kosong, hero menampilkan kartu placeholder bertuliskan *"Video perkenalan segera hadir"*.
 
 Semua pengaturan ada di `assets/js/config.js`:
 
@@ -96,10 +98,8 @@ Semua pengaturan ada di `assets/js/config.js`:
 video: {
   url: '',          // ← tempel link video di sini
   thumbnail: '',    // ← gambar sampul 16:9 (opsional)
-  autoplay: true,   // true = otomatis & tanpa suara; false = tunggu tombol play
+  autoplay: true,   // true = otomatis, tanpa suara, tanpa kontrol, loop
   webm: '',         // opsional, khusus MP4
-  captions: '',     // opsional, subtitle .vtt khusus MP4
-  duration: '',     // opsional, mis. '2:30'
   title: { id: 'Video perkenalan Ponti Data ID', en: 'Ponti Data ID introduction video' }
 },
 ```
@@ -179,23 +179,14 @@ video: {
    webm: 'assets/video/company-profile.webm',
    ```
 
-5. **Opsional — subtitle**: buat file WebVTT (`.vtt`), simpan di `assets/video/`, lalu isi
-   `captions: 'assets/video/company-profile.id.vtt'`. Contoh isi file:
 
-   ```
-   WEBVTT
-
-   00:00:00.000 --> 00:00:04.000
-   Ponti Data ID membantu bisnis bertransformasi secara digital.
-   ```
-
-Untuk autoplay yang lancar di HP, **ukuran file MP4 sebaiknya kecil (di bawah ±10 MB)** — pertimbangkan versi 1280×720 atau durasi singkat/looping. Video MP4 baru diunduh setelah halaman selesai dimuat.
+Karena video diputar otomatis di hero, **ukuran file MP4 sebaiknya kecil (di bawah ±10 MB)** — pertimbangkan versi 1280×720 dan durasi pendek yang enak di-loop. Hapus jalur audio untuk menghemat ukuran: tambahkan `-an` pada perintah FFmpeg.
 
 > **Batas hosting:** GitHub Pages menolak file > 100 MB; beberapa shared hosting membatasi ukuran unggah. Untuk video besar, YouTube/Vimeo lebih aman.
 
 ### Thumbnail kustom
 
-- Thumbnail terlihat sebelum video mulai dan saat autoplay dinonaktifkan.
+- Thumbnail (poster) hanya dipakai bila `autoplay: false` pada YouTube/Vimeo, atau sebagai gambar sampul MP4 sebelum frame pertama termuat.
 - Rasio **16:9**, ukuran **1920×1080** (minimal 1280×720), format **WebP** (atau JPG), usahakan < 250 KB.
 - Hindari teks penting di pojok kiri-bawah (tertutup judul) dan di tengah (tertutup tombol play, bila tampil).
 - Simpan sebagai `assets/img/video-thumbnail.webp`, lalu isi `thumbnail: 'assets/img/video-thumbnail.webp'`.
@@ -223,14 +214,13 @@ Untuk autoplay yang lancar di HP, **ukuran file MP4 sebaiknya kecil (di bawah ±
 
 | Gejala | Penyebab & solusi |
 |---|---|
-| Tombol play tidak muncul | `video.url` masih kosong, atau ada salah ketik (cek Console). Saat autoplay aktif, tombol memang hanya terlihat sebentar sebelum video mulai. |
-| Video tidak autoplay | Pengunjung memakai *reduce motion*, `autoplay: false`, atau hemat data/baterai di browser HP. Tombol play tetap tersedia. |
+| Video tidak bergerak | Pengunjung memakai *reduce motion*, `autoplay: false`, atau mode hemat data/baterai di HP (autoplay diblokir). Frame pertama tetap tampil. |
 | YouTube: *"Video unavailable"* / *"Playback on other websites has been disabled"* | Aktifkan *Allow embedding* di YouTube Studio; pastikan video tidak Private. |
 | Vimeo: *"Because of its privacy settings…"* | Ubah pengaturan embed Vimeo ke *Anywhere* atau tambahkan domain Anda. |
 | MP4 tidak jalan / layar hitam | Pastikan codec **H.264 + AAC** (bukan HEVC/H.265), path benar dan huruf besar-kecil sama persis (`Company-Profile.mp4` ≠ `company-profile.mp4` di server Linux). |
 | MP4 lama mulai diputar | Encode ulang dengan `-movflags +faststart`, perkecil ukuran file. |
 | Thumbnail YouTube buram | YouTube belum punya versi resolusi tinggi; isi `thumbnail` dengan gambar sendiri. |
-| Video terpotong / tidak 16:9 | Frame website selalu 16:9; video dengan rasio lain akan diberi bingkai hitam (MP4) atau disesuaikan oleh player. Gunakan video 16:9. |
+| Tepi video terlihat seperti kotak | Latar video bukan putih murni. Ekspor ulang dengan latar #FFFFFF. |
 
 ---
 
