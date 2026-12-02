@@ -54,7 +54,7 @@ window.SITE_CONFIG = {
    *      lainnya → thumbnail placeholder Ponti Data ID.
    * ------------------------------------------------------------- */
   video: {
-    url: '',
+    url: 'https://youtu.be/59yfT2-K02E',
     thumbnail: '',
     webm: '',             // opsional (khusus MP4): versi .webm untuk ukuran lebih kecil
     captions: '',         // opsional (khusus MP4): file subtitle .vtt, contoh 'assets/video/company-profile.id.vtt'
