@@ -80,7 +80,7 @@ window.SITE_CONFIG = {
    *    (mis. form kontak / Google Form). Bila kosong → email → WhatsApp.
    * ------------------------------------------------------------- */
   links: {
-    contactPage: '',
+    contactPage: 'contact.html',
     faq: 'faq.html',
     privacy: 'privacy-policy.html',
     terms: 'terms.html'
