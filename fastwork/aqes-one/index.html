@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="AQES One — Al-'Abdu Qur'anic Evaluation System: sistem informasi, monitoring, dan evaluasi TPQ Al-'Abdu berbasis Model Pendidikan Qurani Integral (MPQI).">
+<meta name="description" content="AQES One - Al-'Abdu Qur'anic Evaluation System: sistem informasi, monitoring, dan evaluasi TPQ Al-'Abdu berbasis Model Pendidikan Qurani Integral (MPQI).">
 
 <!-- Open Graph / pratinjau tautan -->
 <meta property="og:type" content="website">
@@ -176,9 +176,49 @@
   var installBtn = document.getElementById('installBtn');
   var deferredPrompt = null;
 
+  // Kunci penyimpanan permanen: begitu aplikasi benar-benar terpasang,
+  // status ini disimpan di perangkat sehingga tombol TIDAK AKAN muncul lagi
+  // walaupun halaman di-refresh berkali-kali atau dibuka di tab/perangkat baru
+  // dengan sesi yang sama.
+  var INSTALL_FLAG_KEY = 'aqes_pwa_installed';
+
+  function rememberInstalled() {
+    try { localStorage.setItem(INSTALL_FLAG_KEY, '1'); } catch (e) { /* abaikan jika storage diblokir */ }
+  }
+
+  function alreadyInstalled() {
+    // 1) Sedang berjalan sebagai aplikasi terpasang (standalone / iOS Home Screen)
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      return true;
+    }
+    // 2) Pernah tercatat terpasang sebelumnya (disimpan permanen di perangkat ini)
+    try { return localStorage.getItem(INSTALL_FLAG_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function setInstalledUI() {
+    installBtn.classList.remove('show');
+    installBtn.classList.add('installed');
+  }
+
+  // Kalau baru saja terdeteksi berjalan standalone tapi flag belum tersimpan
+  // (misalnya dipasang lewat cara lain, atau 'appinstalled' tidak sempat
+  // terpicu di iOS), simpan sekarang supaya status ini konsisten ke depannya.
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    rememberInstalled();
+  }
+
+  // Setiap kali halaman dimuat/refresh: kalau sudah terpasang, langsung
+  // sembunyikan dan jangan proses event pemasangan lagi.
+  if (alreadyInstalled()) {
+    setInstalledUI();
+  }
+
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
+    // Kalau karena suatu hal sudah tercatat terpasang, jangan tampilkan lagi.
+    if (alreadyInstalled()) return;
+    installBtn.classList.remove('installed');
     installBtn.classList.add('show');
   });
 
@@ -186,18 +226,21 @@
     if (!deferredPrompt) return;
     installBtn.classList.remove('show');
     deferredPrompt.prompt();
-    deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
+    deferredPrompt.userChoice.then(function (choice) {
+      if (choice && choice.outcome === 'accepted') {
+        rememberInstalled();
+        setInstalledUI();
+      }
+      // Kalau outcome === 'dismissed', jangan simpan apa pun, supaya tombol
+      // boleh tampil lagi pada pemuatan halaman berikutnya (browser biasanya
+      // akan memicu 'beforeinstallprompt' lagi setelah beberapa saat).
+    }).finally(function () { deferredPrompt = null; });
   });
 
   window.addEventListener('appinstalled', function () {
-    installBtn.classList.remove('show');
-    installBtn.classList.add('installed');
+    rememberInstalled();
+    setInstalledUI();
   });
-
-  // Sudah berjalan sebagai app terpasang (standalone) -> jangan tampilkan tombol.
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-    installBtn.classList.add('installed');
-  }
 </script>
 </body>
 </html>
