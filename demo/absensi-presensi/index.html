@@ -165,17 +165,47 @@
   #installLater{background:var(--surface-2);color:var(--muted)}
   #installConfirm{background:var(--primary);color:#fff}
 
-  /* ------------------------------- RESET ID --------------------------------- */
-  #resetBtn{
-    position:fixed;z-index:65;top:calc(10px + env(safe-area-inset-top));right:10px;
-    width:30px;height:30px;border-radius:50%;border:1px solid var(--border);
-    background:rgba(255,255,255,.85);color:var(--muted);display:none;
-    align-items:center;justify-content:center;cursor:pointer;opacity:.55;
-    transition:opacity .15s ease;
+  /* ------------------------------ KAMERA KUSTOM ------------------------------ */
+  /* Kamera diambil di halaman shell ini sendiri (bukan di dalam iframe), karena
+     banyak browser/perangkat memblokir akses kamera lintas-asal di dalam iframe
+     walau atribut allow sudah benar. Hasil foto dikirim ke aplikasi lewat
+     postMessage, lalu aplikasi tetap memproses watermark dan kompresinya sendiri. */
+  #camModal{
+    position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:#0B0F19;
+    padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
   }
-  #resetBtn.show{display:flex}
-  #resetBtn:hover,#resetBtn:focus-visible{opacity:1}
-  #resetBtn svg{width:16px;height:16px}
+  #camModal.show{display:flex}
+  .cam-top{
+    display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+    color:#fff;font-size:14px;font-weight:600;flex:0 0 auto;
+  }
+  #camClose{
+    width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.14);
+    color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .cam-stage{position:relative;flex:1 1 auto;min-height:0;background:#000;overflow:hidden}
+  #camVideo,#camPreviewImg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;
+  }
+  #camVideo[hidden],#camPreviewImg[hidden]{display:none}
+  #camError{
+    position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);
+    text-align:center;color:#fff;font-size:13.5px;line-height:1.6;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
+    border-radius:14px;padding:16px;
+  }
+  .cam-actions{flex:0 0 auto;padding:18px 20px calc(22px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center}
+  .cam-shutter{
+    width:68px;height:68px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,.35);
+    cursor:pointer;padding:0;
+  }
+  .cam-shutter:active{background:#E2E8F0}
+  .cam-confirm{display:flex;gap:12px;width:100%;max-width:360px}
+  .cam-confirm button{
+    flex:1;border:0;border-radius:12px;padding:13px 14px;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  #camRetakeBtn{background:rgba(255,255,255,.14);color:#fff}
+  #camUseBtn{background:var(--primary);color:#fff}
 </style>
 </head>
 <body>
@@ -220,10 +250,6 @@
     referrerpolicy="no-referrer-when-downgrade">
   </iframe>
 
-  <button id="resetBtn" type="button" title="Ganti ID Perusahaan" aria-label="Ganti ID Perusahaan">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
-  </button>
-
   <div id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
     <div class="install-backdrop" id="installBackdrop"></div>
     <div class="install-card">
@@ -237,6 +263,26 @@
     </div>
   </div>
 
+  <div id="camModal" role="dialog" aria-modal="true" aria-labelledby="camModalTitle">
+    <div class="cam-top">
+      <span id="camModalTitle">Ambil Foto Selfie</span>
+      <button id="camClose" type="button" aria-label="Tutup kamera">&times;</button>
+    </div>
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <img id="camPreviewImg" alt="" hidden>
+      <p id="camError" hidden></p>
+    </div>
+    <div class="cam-actions">
+      <button id="camShutter" class="cam-shutter" type="button" aria-label="Ambil foto"></button>
+      <div class="cam-confirm" id="camConfirm" hidden>
+        <button id="camRetakeBtn" type="button">Ambil Ulang</button>
+        <button id="camUseBtn" type="button">Gunakan Foto</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="camCanvas" hidden></canvas>
+
 <script>
   /* --------------------------- ID PERUSAHAAN -> URL WEB APP GAS --------------------------- */
   var STORAGE_KEY = 'absensi_pwa_script_id';
@@ -248,7 +294,6 @@
   var gateSubmit = document.getElementById('gateSubmit');
   var gateSpin = document.getElementById('gateSpin');
   var gateSubmitLabel = document.getElementById('gateSubmitLabel');
-  var resetBtn = document.getElementById('resetBtn');
 
   var frame = document.getElementById('app');
   var splash = document.getElementById('splash');
@@ -278,13 +323,14 @@
     gateSpin.style.display = 'none';
     gateSubmitLabel.textContent = 'Lanjutkan';
     gate.classList.add('show');
-    resetBtn.classList.remove('show');
     setTimeout(function () { gateInput.focus(); }, 60);
   }
 
   function startAppWithId(id) {
     gate.classList.remove('show');
-    resetBtn.classList.add('show');
+    splashHidden = false;
+    splash.classList.remove('hide');
+    splash.style.display = 'flex';
     frame.src = scriptUrlFromId(id);
   }
 
@@ -304,22 +350,10 @@
     startAppWithId(id);
   });
 
-  resetBtn.addEventListener('click', function () {
-    var ok = window.confirm('Ganti ID Perusahaan? Anda perlu memasukkan ID yang benar lagi untuk membuka aplikasi di perangkat ini.');
-    if (!ok) return;
-    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* abaikan */ }
-    frame.src = 'about:blank';
-    splashHidden = false;
-    splash.classList.remove('hide');
-    splash.style.display = 'flex';
-    showGate('');
-  });
-
   var savedId = null;
   try { savedId = window.localStorage.getItem(STORAGE_KEY); } catch (e) { savedId = null; }
 
   if (savedId) {
-    resetBtn.classList.add('show');
     frame.src = scriptUrlFromId(savedId);
   } else {
     splash.style.display = 'none';
@@ -421,6 +455,131 @@
   if (isIOS && !isStandalone) {
     setTimeout(function () { openInstallModal('ios'); }, 1500);
   }
+
+  /* --------------------------- KAMERA KUSTOM (lintas-iframe) --------------------------- */
+  // Banyak browser (dan webview bawaan aplikasi lain) memblokir getUserMedia di
+  // dalam iframe lintas-asal, walau atribut allow="camera" sudah benar. Supaya
+  // fitur selfie tetap berfungsi di mana pun, kamera dibuka di halaman shell
+  // ini sendiri (asal/origin sendiri, tanpa batasan iframe), dan hasil fotonya
+  // dikirim ke aplikasi di dalam iframe lewat postMessage. Aplikasi yang tetap
+  // memproses kompresi dan watermarknya sendiri, shell hanya menyediakan foto mentah.
+  var camModal = document.getElementById('camModal');
+  var camVideo = document.getElementById('camVideo');
+  var camPreviewImg = document.getElementById('camPreviewImg');
+  var camCanvas = document.getElementById('camCanvas');
+  var camShutter = document.getElementById('camShutter');
+  var camConfirm = document.getElementById('camConfirm');
+  var camRetakeBtn = document.getElementById('camRetakeBtn');
+  var camUseBtn = document.getElementById('camUseBtn');
+  var camCloseBtn = document.getElementById('camClose');
+  var camErrorEl = document.getElementById('camError');
+
+  var camStream = null;
+  var camCapturedDataUrl = null;
+  var camActiveRequestId = null;
+
+  function camSetError(msg) {
+    camErrorEl.textContent = msg;
+    camErrorEl.hidden = false;
+    camShutter.hidden = true;
+  }
+
+  function camStopStream() {
+    if (camStream) {
+      camStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* abaikan */ } });
+      camStream = null;
+    }
+    camVideo.srcObject = null;
+  }
+
+  function camStartStream() {
+    camErrorEl.hidden = true;
+    camShutter.hidden = false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      camSetError('Kamera tidak didukung di browser ini.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+      .then(function (stream) {
+        camStream = stream;
+        camVideo.srcObject = stream;
+        return camVideo.play().catch(function () { /* autoplay muted biasanya diizinkan */ });
+      })
+      .catch(function (err) {
+        var name = err && err.name;
+        var msg = 'Kamera tidak dapat dibuka.';
+        if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+          msg = 'Izin kamera ditolak. Aktifkan izin kamera untuk aplikasi ini di pengaturan perangkat atau browser, lalu coba lagi.';
+        } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+          msg = 'Kamera depan tidak ditemukan di perangkat ini.';
+        } else if (name === 'NotReadableError') {
+          msg = 'Kamera sedang dipakai aplikasi lain.';
+        }
+        camSetError(msg);
+      });
+  }
+
+  function camOpen(requestId) {
+    camActiveRequestId = requestId;
+    camCapturedDataUrl = null;
+    camErrorEl.hidden = true;
+    camVideo.hidden = false;
+    camPreviewImg.hidden = true;
+    camConfirm.hidden = true;
+    camModal.classList.add('show');
+    camStartStream();
+  }
+
+  function camCloseModal(notifyCancelled) {
+    camStopStream();
+    camModal.classList.remove('show');
+    if (notifyCancelled && camActiveRequestId != null && frame.contentWindow) {
+      try { frame.contentWindow.postMessage({ type: 'absensi-camera-cancelled', requestId: camActiveRequestId }, '*'); } catch (e) { /* abaikan */ }
+    }
+    camActiveRequestId = null;
+  }
+
+  camShutter.addEventListener('click', function () {
+    if (!camVideo.videoWidth) return;
+    camCanvas.width = camVideo.videoWidth;
+    camCanvas.height = camVideo.videoHeight;
+    camCanvas.getContext('2d').drawImage(camVideo, 0, 0, camCanvas.width, camCanvas.height);
+    camCapturedDataUrl = camCanvas.toDataURL('image/jpeg', 0.92);
+    camPreviewImg.src = camCapturedDataUrl;
+    camPreviewImg.hidden = false;
+    camVideo.hidden = true;
+    camShutter.hidden = true;
+    camConfirm.hidden = false;
+    camStopStream();
+  });
+
+  camRetakeBtn.addEventListener('click', function () {
+    camCapturedDataUrl = null;
+    camPreviewImg.hidden = true;
+    camConfirm.hidden = true;
+    camVideo.hidden = false;
+    camStartStream();
+  });
+
+  camUseBtn.addEventListener('click', function () {
+    if (!camCapturedDataUrl || camActiveRequestId == null || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({ type: 'absensi-camera-result', requestId: camActiveRequestId, dataUrl: camCapturedDataUrl }, '*');
+    } catch (e) { /* abaikan */ }
+    camCloseModal(false);
+  });
+
+  camCloseBtn.addEventListener('click', function () { camCloseModal(true); });
+
+  window.addEventListener('message', function (ev) {
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || ev.source !== frame.contentWindow) return;
+    if (d.type === 'absensi-camera-request') {
+      camOpen(d.requestId);
+    } else if (d.type === 'absensi-camera-cancel') {
+      if (camActiveRequestId === d.requestId) camCloseModal(false);
+    }
+  });
 </script>
 </body>
 </html>
