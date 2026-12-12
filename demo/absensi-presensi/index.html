@@ -72,15 +72,13 @@
   .gate-mark{width:56px;height:56px;border-radius:22%;overflow:hidden;box-shadow:var(--shadow)}
   .gate-mark img{width:100%;height:100%;display:block}
   .gate-brand h1{font-size:20px;letter-spacing:-.01em;margin-top:4px}
-  .gate-brand p{font-size:13.5px;color:var(--muted);line-height:1.5}
   .gate-field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-  .gate-field textarea{
-    width:100%;min-height:84px;resize:vertical;border:1.5px solid var(--border);border-radius:var(--radius-sm);
-    padding:12px 13px;font-size:13.5px;font-family:var(--font);color:var(--text);background:var(--surface);
-    line-height:1.5;word-break:break-all;
+  .gate-field input[type="text"]{
+    width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    padding:12px 13px;font-size:14px;font-family:var(--font);color:var(--text);background:var(--surface);
+    line-height:1.4;
   }
-  .gate-field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
-  .gate-hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+  .gate-field input[type="text"]:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
   .gate-error{
     font-size:13px;color:#991B1B;background:var(--danger-soft);padding:10px 12px;border-radius:var(--radius-sm);
     margin-top:12px;line-height:1.45;display:none;
@@ -93,7 +91,6 @@
   }
   .gate-submit:active{background:var(--primary-hover)}
   .gate-submit:disabled{opacity:.65;cursor:default}
-  .gate-note{margin-top:14px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5}
   .spin{
     width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
     border-top-color:#fff;animation:spin .7s linear infinite;display:none;flex:0 0 auto;
@@ -189,13 +186,11 @@
       <div class="gate-brand">
         <span class="gate-mark"><img src="./icons/icon-192.png" alt=""></span>
         <h1 id="gateTitle">Absensi Presensi</h1>
-        <p>Masukkan ID Perusahaan yang diberikan oleh admin untuk menyambungkan aplikasi ini ke sistem presensi perusahaan Anda.</p>
       </div>
       <form id="gateForm" novalidate>
         <div class="gate-field">
           <label for="gateInput">ID Perusahaan</label>
-          <textarea id="gateInput" placeholder="Contoh: AKfycbyqAfHl6mIw9fJIBeLp5jRxUKxTSYqSBOyyENLrCEj0q2ELpzfaJfzWQux-iybehopQcg&#10;(atau tempel link lengkap yang diakhiri /exec)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></textarea>
-          <p class="gate-hint">Dapatkan ID ini dari admin perusahaan Anda. Anda hanya perlu memasukkannya satu kali di perangkat ini.</p>
+          <input id="gateInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         </div>
         <p id="gateError" class="gate-error" role="alert"></p>
         <button id="gateSubmit" type="submit" class="gate-submit">
@@ -203,7 +198,6 @@
           <span id="gateSubmitLabel">Lanjutkan</span>
         </button>
       </form>
-      <p class="gate-note">ID ini hanya dipakai untuk membuka halaman presensi perusahaan Anda di perangkat ini dan tidak dikirim ke pihak lain.</p>
     </div>
   </div>
 
