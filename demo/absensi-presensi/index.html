@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Absensi Presensi: presensi karyawan berbasis GPS dan selfie, tersinkron dengan Google Sheets dan Google Drive.">
+
+<!-- Open Graph / pratinjau tautan -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Absensi Presensi">
+<meta property="og:description" content="Presensi karyawan berbasis GPS dan selfie, langsung dari HP.">
+<meta property="og:image" content="./icons/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+
+<title>Absensi Presensi</title>
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16x16.png">
+
+<!-- PWA: manifest -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2563EB">
+
+<!-- PWA: Android / Chrome / Windows install -->
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Absensi Presensi">
+
+<!-- PWA: iOS (Add to Home Screen) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Absensi Presensi">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+
+<style>
+  :root{
+    --bg:#F8FAFC; --surface:#FFFFFF; --surface-2:#F1F5F9; --border:#E2E8F0;
+    --primary:#2563EB; --primary-hover:#1D4ED8; --on-primary:#FFFFFF;
+    --text:#0F172A; --muted:#64748B;
+    --warning:#F59E0B; --warning-text:#92400E; --warning-soft:#FEF3C7;
+    --danger:#DC2626; --danger-soft:rgba(220,38,38,.08);
+    --radius-lg:20px; --radius:14px; --radius-sm:10px;
+    --shadow:0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.05);
+    --shadow-lg:0 16px 40px rgba(15,23,42,.18);
+    --font:'Inter',system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:var(--font);color:var(--text)}
+  iframe{width:100%;height:100%;border:none;display:block;background:var(--bg)}
+  button{font:inherit}
+
+  /* ------------------------------ GATE (ID Perusahaan) --------------------------- */
+  #gate{
+    position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+    padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(1100px 380px at 50% -10%, rgba(37,99,235,.09), transparent 70%),
+      var(--bg);
+    overflow-y:auto;
+  }
+  #gate.show{display:flex}
+  .gate-card{
+    width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);
+    border-radius:22px;padding:28px 22px;box-shadow:var(--shadow);
+    animation:riseIn .3s var(--ease);
+  }
+  @keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .gate-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px}
+  .gate-mark{width:56px;height:56px;border-radius:22%;overflow:hidden;box-shadow:var(--shadow)}
+  .gate-mark img{width:100%;height:100%;display:block}
+  .gate-brand h1{font-size:20px;letter-spacing:-.01em;margin-top:4px}
+  .gate-brand p{font-size:13.5px;color:var(--muted);line-height:1.5}
+  .gate-field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .gate-field textarea{
+    width:100%;min-height:84px;resize:vertical;border:1.5px solid var(--border);border-radius:var(--radius-sm);
+    padding:12px 13px;font-size:13.5px;font-family:var(--font);color:var(--text);background:var(--surface);
+    line-height:1.5;word-break:break-all;
+  }
+  .gate-field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+  .gate-hint{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+  .gate-error{
+    font-size:13px;color:#991B1B;background:var(--danger-soft);padding:10px 12px;border-radius:var(--radius-sm);
+    margin-top:12px;line-height:1.45;display:none;
+  }
+  .gate-error.show{display:block}
+  .gate-submit{
+    margin-top:16px;width:100%;border:0;border-radius:var(--radius-sm);padding:13px 16px;
+    background:var(--primary);color:var(--on-primary);font-size:14.5px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  }
+  .gate-submit:active{background:var(--primary-hover)}
+  .gate-submit:disabled{opacity:.65;cursor:default}
+  .gate-note{margin-top:14px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.5}
+  .spin{
+    width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;animation:spin .7s linear infinite;display:none;flex:0 0 auto;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ------------------------------ SPLASH ----------------------------- */
+  #splash{
+    position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;background:var(--bg);
+    transition:opacity .35s ease;
+  }
+  #splash.hide{opacity:0;pointer-events:none}
+  #splash .mark{
+    width:72px;height:72px;border-radius:22%;overflow:hidden;
+    box-shadow:0 12px 24px rgba(15,23,42,.18);
+    animation:pulse 1.6s ease-in-out infinite;
+  }
+  #splash .mark img{width:100%;height:100%;display:block}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  #splash .brand{color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+  #splash .dots{display:flex;gap:6px}
+  #splash .dots span{width:6px;height:6px;border-radius:50%;background:var(--primary);animation:blink 1.2s infinite ease-in-out}
+  #splash .dots span:nth-child(2){animation-delay:.15s;background:#93C5FD}
+  #splash .dots span:nth-child(3){animation-delay:.3s;background:var(--primary)}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){
+    #splash .mark{animation:none}
+    #splash .dots span{animation:none;opacity:.7}
+  }
+
+  /* ------------------------------ OFFLINE ----------------------------- */
+  #offlineBar{
+    position:fixed;left:0;right:0;top:0;z-index:60;display:none;
+    align-items:center;gap:10px;padding:10px 14px;
+    background:var(--warning-soft);color:var(--warning-text);font-size:13px;font-weight:500;
+    padding-top:calc(10px + env(safe-area-inset-top));
+    border-bottom:1px solid rgba(146,64,14,.15);
+  }
+  #offlineBar.show{display:flex}
+  #offlineBar button{
+    margin-left:auto;border:1px solid rgba(146,64,14,.3);background:transparent;
+    color:var(--warning-text);padding:5px 10px;border-radius:7px;font-size:12.5px;cursor:pointer;
+  }
+
+  /* ---------------------------- POPUP PASANG APLIKASI --------------------------- */
+  /* Popup ajakan memasang muncul setiap kali halaman dibuka/dimuat ulang,
+     bukan tombol melayang permanen, supaya tidak mengganggu tampilan aplikasi. */
+  #installModal{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center}
+  #installModal.show{display:flex}
+  .install-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.5)}
+  .install-card{
+    position:relative;z-index:1;width:100%;max-width:420px;
+    margin:0 auto calc(16px + env(safe-area-inset-bottom));
+    background:var(--surface);color:var(--text);border-radius:20px 20px 0 0;
+    padding:22px 22px calc(20px + env(safe-area-inset-bottom));
+    box-shadow:var(--shadow-lg);
+    animation:installSlideUp .25s ease;
+  }
+  @keyframes installSlideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @media (min-width:560px){
+    #installModal{align-items:center}
+    .install-card{border-radius:20px;margin:0;animation:installPopIn .2s ease}
+  }
+  @keyframes installPopIn{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+  .install-icon{width:56px;height:56px;border-radius:22%;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)}
+  .install-icon img{width:100%;height:100%;display:block}
+  .install-card h3{font-size:17px;margin-bottom:6px}
+  .install-card p{font-size:13.5px;line-height:1.6;color:var(--muted);margin-bottom:18px}
+  .install-actions{display:flex;gap:10px}
+  .install-actions button{flex:1;border:0;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+  #installLater{background:var(--surface-2);color:var(--muted)}
+  #installConfirm{background:var(--primary);color:#fff}
+
+  /* ------------------------------- RESET ID --------------------------------- */
+  #resetBtn{
+    position:fixed;z-index:65;top:calc(10px + env(safe-area-inset-top));right:10px;
+    width:30px;height:30px;border-radius:50%;border:1px solid var(--border);
+    background:rgba(255,255,255,.85);color:var(--muted);display:none;
+    align-items:center;justify-content:center;cursor:pointer;opacity:.55;
+    transition:opacity .15s ease;
+  }
+  #resetBtn.show{display:flex}
+  #resetBtn:hover,#resetBtn:focus-visible{opacity:1}
+  #resetBtn svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+
+  <!-- ====================== GATE: ID PERUSAHAAN (sekali saja) ====================== -->
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="gate-brand">
+        <span class="gate-mark"><img src="./icons/icon-192.png" alt=""></span>
+        <h1 id="gateTitle">Absensi Presensi</h1>
+        <p>Masukkan ID Perusahaan yang diberikan oleh admin untuk menyambungkan aplikasi ini ke sistem presensi perusahaan Anda.</p>
+      </div>
+      <form id="gateForm" novalidate>
+        <div class="gate-field">
+          <label for="gateInput">ID Perusahaan</label>
+          <textarea id="gateInput" placeholder="Contoh: AKfycbyqAfHl6mIw9fJIBeLp5jRxUKxTSYqSBOyyENLrCEj0q2ELpzfaJfzWQux-iybehopQcg&#10;(atau tempel link lengkap yang diakhiri /exec)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required></textarea>
+          <p class="gate-hint">Dapatkan ID ini dari admin perusahaan Anda. Anda hanya perlu memasukkannya satu kali di perangkat ini.</p>
+        </div>
+        <p id="gateError" class="gate-error" role="alert"></p>
+        <button id="gateSubmit" type="submit" class="gate-submit">
+          <span class="spin" id="gateSpin"></span>
+          <span id="gateSubmitLabel">Lanjutkan</span>
+        </button>
+      </form>
+      <p class="gate-note">ID ini hanya dipakai untuk membuka halaman presensi perusahaan Anda di perangkat ini dan tidak dikirim ke pihak lain.</p>
+    </div>
+  </div>
+
+  <div id="offlineBar" role="status">
+    Tidak ada koneksi internet. Sebagian data mungkin tidak termuat.
+    <button id="offlineRetry" type="button">Coba lagi</button>
+  </div>
+
+  <div id="splash">
+    <span class="mark"><img src="./icons/icon-192.png" alt=""></span>
+    <div class="dots"><span></span><span></span><span></span></div>
+    <div class="brand">Menyiapkan Absensi Presensi</div>
+  </div>
+
+  <iframe
+    id="app"
+    src=""
+    title="Absensi Presensi"
+    allow="geolocation; camera; clipboard-write; fullscreen"
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+  <button id="resetBtn" type="button" title="Ganti ID Perusahaan" aria-label="Ganti ID Perusahaan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+  </button>
+
+  <div id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="install-backdrop" id="installBackdrop"></div>
+    <div class="install-card">
+      <div class="install-icon"><img src="./icons/icon-192.png" alt=""></div>
+      <h3 id="installTitle">Pasang Absensi Presensi?</h3>
+      <p id="installText">Pasang aplikasi ini di perangkat Anda untuk akses lebih cepat, tampilan layar penuh, dan ikon di layar utama.</p>
+      <div class="install-actions">
+        <button id="installLater" type="button">Nanti saja</button>
+        <button id="installConfirm" type="button">Pasang Aplikasi</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* --------------------------- ID PERUSAHAAN -> URL WEB APP GAS --------------------------- */
+  var STORAGE_KEY = 'absensi_pwa_script_id';
+
+  var gate = document.getElementById('gate');
+  var gateForm = document.getElementById('gateForm');
+  var gateInput = document.getElementById('gateInput');
+  var gateError = document.getElementById('gateError');
+  var gateSubmit = document.getElementById('gateSubmit');
+  var gateSpin = document.getElementById('gateSpin');
+  var gateSubmitLabel = document.getElementById('gateSubmitLabel');
+  var resetBtn = document.getElementById('resetBtn');
+
+  var frame = document.getElementById('app');
+  var splash = document.getElementById('splash');
+
+  /**
+   * Menerima ID polos (mis. "AKfycbxxxx...") ATAU link lengkap
+   * (".../macros/s/AKfycbxxxx.../exec") dan mengembalikan ID-nya saja.
+   * Mengembalikan null kalau tidak dikenali sama sekali.
+   */
+  function parseScriptId(raw) {
+    var v = String(raw || '').trim();
+    if (!v) return null;
+    var m = v.match(/\/macros\/s\/([a-z0-9_-]{10,200})\/(?:exec|dev)/i);
+    if (m) return m[1];
+    if (/^[a-z0-9_-]{10,200}$/i.test(v)) return v;
+    return null;
+  }
+
+  function scriptUrlFromId(id) {
+    return 'https://script.google.com/macros/s/' + id + '/exec';
+  }
+
+  function showGate(prefill) {
+    gateError.classList.remove('show');
+    gateInput.value = prefill || '';
+    gateSubmit.disabled = false;
+    gateSpin.style.display = 'none';
+    gateSubmitLabel.textContent = 'Lanjutkan';
+    gate.classList.add('show');
+    resetBtn.classList.remove('show');
+    setTimeout(function () { gateInput.focus(); }, 60);
+  }
+
+  function startAppWithId(id) {
+    gate.classList.remove('show');
+    resetBtn.classList.add('show');
+    frame.src = scriptUrlFromId(id);
+  }
+
+  gateForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var id = parseScriptId(gateInput.value);
+    if (!id) {
+      gateError.textContent = 'ID tidak dikenali. Salin ulang ID Perusahaan dari admin, atau tempel link lengkap yang diakhiri "/exec".';
+      gateError.classList.add('show');
+      return;
+    }
+    gateError.classList.remove('show');
+    gateSubmit.disabled = true;
+    gateSpin.style.display = 'inline-block';
+    gateSubmitLabel.textContent = 'Menyambungkan...';
+    try { window.localStorage.setItem(STORAGE_KEY, id); } catch (e) { /* mode privat/penyimpanan penuh: tetap lanjut untuk sesi ini */ }
+    startAppWithId(id);
+  });
+
+  resetBtn.addEventListener('click', function () {
+    var ok = window.confirm('Ganti ID Perusahaan? Anda perlu memasukkan ID yang benar lagi untuk membuka aplikasi di perangkat ini.');
+    if (!ok) return;
+    try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* abaikan */ }
+    frame.src = 'about:blank';
+    splashHidden = false;
+    splash.classList.remove('hide');
+    splash.style.display = 'flex';
+    showGate('');
+  });
+
+  var savedId = null;
+  try { savedId = window.localStorage.getItem(STORAGE_KEY); } catch (e) { savedId = null; }
+
+  if (savedId) {
+    resetBtn.classList.add('show');
+    frame.src = scriptUrlFromId(savedId);
+  } else {
+    splash.style.display = 'none';
+    showGate('');
+  }
+
+  /* ------------------------------ SPLASH ------------------------------ */
+  var splashHidden = false;
+  function hideSplash() {
+    if (splashHidden) return;
+    splashHidden = true;
+    splash.classList.add('hide');
+    setTimeout(function () { splash.style.display = 'none'; }, 400);
+  }
+  frame.addEventListener('load', function () {
+    if (frame.src && frame.src !== 'about:blank') hideSplash();
+  });
+  // Jaring pengaman: kalau iframe lambat/gagal memicu 'load' (mis. ID salah
+  // atau jaringan bermasalah), jangan biarkan splash menutupi layar selamanya.
+  setTimeout(function () { if (frame.src && frame.src !== 'about:blank') hideSplash(); }, 8000);
+
+  /* ------------------------------ OFFLINE ------------------------------ */
+  var offlineBar = document.getElementById('offlineBar');
+  function syncOnlineState() {
+    offlineBar.classList.toggle('show', !navigator.onLine);
+  }
+  window.addEventListener('online', syncOnlineState);
+  window.addEventListener('offline', syncOnlineState);
+  document.getElementById('offlineRetry').addEventListener('click', function () {
+    if (frame.src && frame.src !== 'about:blank') frame.src = frame.src; // muat ulang iframe
+    syncOnlineState();
+  });
+  syncOnlineState();
+
+  /* --------------------------- SERVICE WORKER --------------------------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.warn('Pendaftaran service worker gagal:', err);
+      });
+    });
+  }
+
+  /* --------------------------- POPUP PASANG APLIKASI --------------------------- */
+  // Sudah berjalan sebagai app terpasang (standalone) -> jangan pernah tampilkan popup.
+  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS 13+
+
+  var installModal = document.getElementById('installModal');
+  var installText = document.getElementById('installText');
+  var installConfirm = document.getElementById('installConfirm');
+  var installLater = document.getElementById('installLater');
+  var installBackdrop = document.getElementById('installBackdrop');
+  var deferredPrompt = null;
+
+  // Catatan: popup ini SENGAJA tidak menyimpan status "sudah ditutup" -
+  // ia akan muncul lagi setiap kali halaman dibuka atau dimuat ulang,
+  // selama aplikasi belum terpasang (standalone).
+  function closeInstallModal() {
+    installModal.classList.remove('show');
+  }
+  function openInstallModal(mode) {
+    if (gate.classList.contains('show')) return; // jangan tumpuk popup di atas layar ID Perusahaan
+    if (mode === 'ios') {
+      installText.innerHTML = 'Ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas) di Safari, lalu pilih ' +
+        '<b>"Tambahkan ke Layar Utama"</b> untuk memasang Absensi Presensi di perangkat Anda.';
+      installConfirm.textContent = 'Mengerti';
+      installConfirm.onclick = closeInstallModal;
+    } else {
+      installText.textContent = 'Pasang aplikasi ini di perangkat Anda untuk akses lebih cepat, tampilan layar penuh, dan ikon di layar utama.';
+      installConfirm.textContent = 'Pasang Aplikasi';
+      installConfirm.onclick = function () {
+        installModal.classList.remove('show');
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.finally(function () { deferredPrompt = null; });
+      };
+    }
+    installModal.classList.add('show');
+  }
+  installLater.addEventListener('click', closeInstallModal);
+  installBackdrop.addEventListener('click', closeInstallModal);
+
+  // Android/Chrome/Edge: tangkap event resmi lalu tampilkan popup (bukan tombol).
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (!isStandalone) {
+      setTimeout(function () { openInstallModal('android'); }, 1500);
+    }
+  });
+  window.addEventListener('appinstalled', function () {
+    installModal.classList.remove('show');
+  });
+
+  // iOS Safari tidak mendukung beforeinstallprompt -> tampilkan popup berisi
+  // instruksi manual "Tambahkan ke Layar Utama", setiap kali halaman dibuka.
+  if (isIOS && !isStandalone) {
+    setTimeout(function () { openInstallModal('ios'); }, 1500);
+  }
+</script>
+</body>
+</html>
