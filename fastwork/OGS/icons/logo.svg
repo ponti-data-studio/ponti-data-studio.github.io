@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 992 1094" role="img" aria-label="OGS Indonesia">
+<defs>
+<linearGradient id="la" x1="28" x2="963" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8e1003"/><stop offset=".55" stop-color="#bf0e10"/><stop offset="1" stop-color="#cb0c11"/></linearGradient>
+<linearGradient id="lb" y1="277" y2="1077" x1="0" x2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a8a8a6"/><stop offset=".72" stop-color="#ebebeb"/></linearGradient>
+<linearGradient id="lc" y1="277" y2="734" x1="0" x2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8e1003"/><stop offset=".7" stop-color="#c70c0e"/></linearGradient>
+<linearGradient id="ld" x1="316" x2="961" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#170536"/><stop offset=".75" stop-color="#2f267f"/></linearGradient>
+</defs>
+<path fill="url(#la)" d="M28 277C120 168 248 34 313 16H688C753 34 880 168 963 270V277Z"/>
+<path fill="url(#lb)" d="M28 277H316V1077C228 1018 40 882 28 817Z"/>
+<path fill="url(#lc)" d="M682 277H963V734L825 640 682 734Z"/>
+<path fill="url(#ld)" d="M316 817H961C860 922 742 1050 682 1077H316Z"/>
+</svg>
