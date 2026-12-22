@@ -168,15 +168,16 @@
   var setupNotice = document.getElementById('setupNotice');
   var splash = document.getElementById('splash');
 
-  // Tautan dari email (?reset=...) dan tautan kisah (?story=...) diteruskan ke aplikasi.
+  // Tautan dari email (?reset=, ?setup=) dan tautan kisah (?story=) diteruskan ke aplikasi.
   // Hanya dua parameter ini yang diteruskan, dengan format yang sama seperti yang diterima aplikasi.
   function appSrc() {
     var q = new URLSearchParams(location.search), out = new URLSearchParams();
-    var reset = q.get('reset'), story = q.get('story');
+    var reset = q.get('reset'), setup = q.get('setup'), story = q.get('story');
     if (reset && /^[a-f0-9]{96}$/.test(reset)) out.set('reset', reset);
+    if (setup && /^[a-f0-9]{96}$/.test(setup)) out.set('setup', setup);
     if (story && /^[A-Za-z0-9]{1,16}$/.test(story)) out.set('story', story);
     var s = out.toString();
-    if (s && history.replaceState) history.replaceState(null, '', location.pathname); // token reset tidak tertinggal di riwayat
+    if (s && history.replaceState) history.replaceState(null, '', location.pathname); // token tidak tertinggal di riwayat
     return APP_URL + (s ? '?' + s : '');
   }
 
